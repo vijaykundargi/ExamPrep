@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLP EC3 Study Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday study: calm, exact, encouraging, nothing decorative
+   IDEA a recipe-card box from an exam hall: blue answer-booklet covers, ruled index cards, examiner's red pen for traps
+   PICTURE the topic map: every topic against the last 8 end-sem papers, filled cells where it was asked
+   COLOUR white ground, booklet blue #1f3fb4 leads, index-card yellow support, red pen #d7263d accent; night: deep ink blue
+   TYPE Archivo wide 800 for headings, Source Sans 3 for text, JetBrains Mono for the worked sums
+   LAYOUT full-width blue band with title, countdown and topic map; then plan, cards, theory, mock in bands; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#121826,#e8ecf6);--mut:light-dark(#5a6275,#9aa4bb);--blue:light-dark(#1f3fb4,#7d98ff);--band:light-dark(#1f3fb4,#152257);--card:light-dark(#fffbe6,#161e33);--rule:light-dark(#e6dcae,#2a3552);--red:light-dark(#d7263d,#ff6b7d);--soft:light-dark(#eef2ff,#141c33);--line:light-dark(#d9deea,#27314a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:.35em}
+h3{font-size:19px;font-stretch:105%}
+p{margin:.5em 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top a{color:#fff}
+.lead{max-width:62ch;font-size:18px;color:#dfe6ff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:26px}
+.count{text-align:right;font-family:Archivo;font-stretch:120%;font-weight:800;line-height:.9}
+.count b{display:block;font-size:clamp(64px,10vw,112px)}
+.count span{font-size:15px;font-weight:600;font-stretch:100%;color:#dfe6ff}
+.map{background:#fff;color:#121826;border-radius:10px;padding:16px 16px 10px}
+:root[data-theme=dark] .map{background:#0f1830;color:#e8ecf6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .map{background:#0f1830;color:#e8ecf6}}
+.map h3{margin-bottom:10px}
+.grid{display:grid;grid-template-columns:minmax(9em,2.4fr) repeat(8,minmax(18px,1fr)) minmax(3.2em,auto);gap:3px 4px;align-items:center;font-size:14px}
+.grid .h{font-size:12.5px;color:var(--mut);text-align:center;line-height:1.1;align-self:end}
+.grid .t a{color:inherit;text-decoration:none;font-weight:600}
+.grid .t a:hover{text-decoration:underline}
+.c{height:24px;border-radius:3px;background:var(--soft)}
+.c.on{background:var(--blue)}
+.c.new{background:var(--red)}
+.n{font-family:"JetBrains Mono";font-size:13px;text-align:right;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+nav.scroll a{flex:none;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.scroll a:hover{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:8px 0 8px 46px;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px/32px Archivo;text-align:center}
+.note{background:var(--soft);border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.warn{border-left-color:var(--red)}
+.days{list-style:none;padding:0;margin:0}
+.day{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:18px;padding:18px 0;border-top:2px solid var(--line)}
+.day .d{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:28px;line-height:1}
+.day .d small{display:block;font-size:14px;font-weight:600;color:var(--mut);font-stretch:100%;margin-top:4px}
+.day.today .d{color:var(--blue)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.task input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.task label{cursor:pointer}
+.task.done label{color:var(--mut);text-decoration:line-through}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--soft);color:var(--blue);margin-right:6px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:22px}
+.rc{background:var(--card);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.rc header{background:var(--band);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rc header h3{color:#fff}
+.rc .pri{font-size:13px;font-weight:700;background:#fff;color:#1f3fb4;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.rc .pri.p1{background:#ffd43b;color:#121826}
+.rc .body{padding:12px 16px 16px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.rc h4{font:700 14px "Source Sans 3";color:var(--blue);margin:12px 0 4px}
+.rc ol,.rc ul{margin:0;padding-left:22px}
+.rc li{margin:3px 0}
+.fx{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.traps li{color:var(--ink)}
+.traps li::marker{color:var(--red);content:"✗  "}
+.ex{border-top:2px dashed var(--rule);margin-top:12px;padding-top:6px}
+.ex p{font-size:15.5px}
+.calc{border-collapse:collapse;font:13.5px/1.4 "JetBrains Mono",monospace;margin:6px 0;min-width:100%}
+.calc th,.calc td{border:1px solid var(--line);padding:4px 7px;text-align:left;vertical-align:top;background:var(--bg)}
+.calc th{font-family:"Source Sans 3";font-weight:700;font-size:14px}
+.scroll{overflow-x:auto}
+.best{color:var(--blue);font-weight:700}
+.btn{font:700 15px "Source Sans 3";min-height:40px;padding:8px 14px;border-radius:6px;border:1.5px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.btn:focus-visible,nav a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+.rc.hide .hid{filter:blur(7px);user-select:none;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.bar .btn{border-color:var(--blue);color:var(--blue)}
+.qa{columns:2 420px;column-gap:36px}
+.qa article{break-inside:avoid;padding:12px 0;border-top:1px solid var(--line)}
+.qa h3{font-size:17px;margin-bottom:4px;font-stretch:100%}
+.qa ul{margin:4px 0;padding-left:20px}
+.qa .src{font-size:13.5px;color:var(--mut)}
+.mock{background:var(--soft)}
+.paper{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,32px);max-width:880px}
+.paper .q{padding:14px 0;border-top:1px solid var(--line)}
+.paper .m{float:right;font-weight:700;color:var(--blue);margin-left:10px;white-space:nowrap}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+.slips li{margin:6px 0}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.grid{grid-template-columns:minmax(7em,2fr) repeat(8,minmax(14px,1fr));font-size:13px}.grid .n,.grid .nh{display:none}.grid .h{font-size:0}.grid .h::after{content:attr(data-s);font-size:12px}.day{grid-template-columns:minmax(0,1fr);gap:6px}.rc header{padding:10px 12px}.rc .body{padding:10px 12px 14px}}
+@media(prefers-reduced-motion:no-preference){.rc{transition:box-shadow .2s}.rc:target{box-shadow:0 0 0 3px var(--blue)}}
+.lt{border-top:3px solid var(--blue);padding:20px 0 28px}
+.lt-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.lt h3{font-size:clamp(21px,2.6vw,26px)}
+.lt .tag{text-decoration:none}
+.lt-in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:8px}
+.big{font-size:18px;margin:0}
+.pic{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:0}
+.lt h4{font:700 16px "Source Sans 3";color:var(--blue);margin:18px 0 6px}
+.cmp{border-collapse:collapse;width:100%;font-size:15px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.cmp th{background:var(--soft);font-weight:700}
+.cue{border-left:4px solid var(--red);padding:10px 14px;background:var(--soft);border-radius:0 8px 8px 0;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+.chips a{padding:8px 12px;border-radius:20px;border:1.5px solid var(--blue);color:var(--blue);text-decoration:none;font-weight:600;font-size:15px}
+.chips a:hover{background:var(--soft)}
+@media(max-width:900px){.lt-in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut);font-weight:700}}
+.ptabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+.ptabs button{font:700 15px "Source Sans 3";min-height:44px;padding:8px 16px;border-radius:6px;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+.ptabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.ptabs button:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<section class="band top">
+<div class="wrap">
+ <div class="hero">
+  <div>
+   <h1>NLP end-sem (EC3) makeup: your study kit</h1>
+   <p class="lead">AIML ZG530, open book, 2½ hours, 40 marks, Sunday 13 Dec 2026. Built from your 8 past end-sem papers, their answer keys, the question bank, the session-wise numericals and the slides. Learn one card a session, practise from the real papers, recall from memory, and sit a timed mock on Saturday.</p>
+  </div>
+  <div class="count"><b id="cd">7</b><span id="cdl">days to the exam</span></div>
+ </div>
+ <div class="map">
+  <h3>Parsing, WSD and ontology came up in all 8 papers; HMM in 7 of 8</h3>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>asked in that paper</span><span><i style="background:var(--red)"></i>RAG / LLM: new in your syllabus, 10 of 40 marks in May 2026</span><span>Columns, oldest to newest: Oct-24 sample · 24-25 makeup · Feb-25 regular · Mar-25 makeup · Mar-25 regular · AIML makeup TP · AIML regular TP · May-26 regular</span></div>
+ </div>
+</div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#method">Method</a><a href="#learn">Understand it</a><a href="#plan">7-day plan</a><a href="#cards">Recipe cards</a><a href="#theory">Theory sheet</a><a href="#mock">Mock papers</a><a href="#slips">Answer-key slips</a><a href="#hall">In the hall</a>
+</nav>
+
+<section class="band" id="method">
+<div class="wrap two">
+ <div>
+  <h2>Do these 6 steps for every numerical</h2>
+  <p>Confusion comes from doing three things at once in your head. The fix is a fixed page layout: the same six headings every time, one number per line.</p>
+  <ol class="steps">
+   <li><b>Read the marks.</b> Underline what is asked. 5 marks means the examiner wants about 5 visible steps.</li>
+   <li><b>Write "Assumptions:"</b> at the top for anything missing: no start probabilities, a word not in the grammar, which stop words you removed.</li>
+   <li><b>Write "Given:"</b> and copy the tables the way you will read them, for example transitions as row = from, column = to.</li>
+   <li><b>Write the formula in symbols</b> before any number. This alone earns method marks if the arithmetic slips.</li>
+   <li><b>Draw a table and fill one cell per line.</b> Never multiply in your head. Keep 4 decimals until the end.</li>
+   <li><b>Box the answer</b> and add one sentence of meaning ("so 'play' is tagged NN").</li>
+  </ol>
+ </div>
+ <div>
+  <h2>So you don't forget</h2>
+  <ol class="steps">
+   <li><b>Practise, don't reread.</b> Each day is about 30% learning a card and 70% solving real past-paper questions with it.</li>
+   <li><b>Blank recall.</b> Press <i>Test me</i> on a card. The steps blur. Write them on paper from memory, then reveal and correct in red.</li>
+   <li><b>Spaced return.</b> The plan brings every card back 1, 2 and 4 days after you learn it. That spacing is what makes it stick.</li>
+   <li><b>Mistake log.</b> One line per error in a notebook ("used SUM in Viterbi"). Read it before the mock and on exam morning.</li>
+  </ol>
+  <div class="note warn"><b>Open book is narrower than it sounds.</b> Your handout says only publisher copies of textbooks are allowed: no notes, no printouts, so not this page either. The recipes have to be in your head, and the textbook (Jurafsky &amp; Martin) is a backup for definitions. Check the EC3 guidelines on eLearn.</div>
+  <div class="note"><b>Likely paper shape</b> (from the 2025 structure note and the May 2026 paper): Q1 language model or neural LM (5) · Q2 POS / HMM (5) · Q3 parsing: PCFG, CKY or top-down (6) · Q4 dependency parsing (6) · Q5 WSD + ontology (6) · Q6 embeddings / attention (6) · Q7 summarization (6). May 2026 swapped some of this for RAG (10 marks), so treat RAG as a full topic.</div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="learn">
+<div class="wrap">
+ <h2>Understand it first: each topic in plain words</h2>
+ <p style="max-width:72ch">Read the topic here before its recipe card. Each one starts with the idea in simple language and a picture to remember it by. Where a topic has several methods, a table puts them side by side, and the red box tells you how to spot which one a question wants.</p>
+ <div class="chips" id="learn-nav"></div>
+ <div id="learn-list"></div>
+</div>
+</section>
+
+<section class="band" id="plan" style="background:var(--soft)">
+<div class="wrap">
+ <h2>Seven days, one topic block each</h2>
+ <p style="max-width:70ch">About 2½ hours on weekday evenings, more on Saturday. Tick tasks as you go; ticks are saved in this browser only. "Recall" means blank-recall of the named cards before starting the new topic.</p>
+ <ul class="days" id="days"></ul>
+</div>
+</section>
+
+<section class="band" id="cards">
+<div class="wrap">
+ <h2>Recipe cards: one per numerical type</h2>
+ <div class="bar"><button class="btn" id="hideall" type="button">Test me on all cards</button><button class="btn" id="showall" type="button">Show all</button><span style="color:var(--mut);font-size:15px">Priority A = came up in most papers or the latest one. Every worked example is from your papers and was rechecked.</span></div>
+ <div class="cards" id="rc"></div>
+</div>
+</section>
+
+<section class="band" id="theory" style="background:var(--soft)">
+<div class="wrap">
+ <h2>Theory sheet: the questions that keep coming back</h2>
+ <p style="max-width:70ch">Write theory answers as 4 to 6 headed points plus one example or small diagram. For 5 marks, aim for about a page. The line under each answer says where it was asked.</p>
+ <div class="qa" id="qa"></div>
+</div>
+</section>
+
+<section class="band mock" id="mock">
+<div class="wrap">
+ <h2>Five mock papers with answer keys</h2>
+ <p style="max-width:72ch">All new questions in the style of your real papers, 40 marks each, every answer worked out and rechecked. Sit Paper 1 as a full 2½-hour timed mock on Saturday. Use Papers 2 to 5 during the week: each day, do that day's topic questions from them (the plan names them). If you have extra time, sit Paper 5 timed too: it is shaped like the May 2026 paper.</p>
+ <div class="ptabs" id="ptabs" role="tablist"></div>
+ <div class="paper" id="paper"></div>
+</div>
+</section>
+
+<section class="band" id="slips">
+<div class="wrap">
+ <h2>Slips in the official keys</h2>
+ <p style="max-width:70ch">Where your answer differs from a key, check this list first. The method on the cards is the correct one.</p>
+ <ul class="slips" style="columns:2 380px;column-gap:36px;padding-left:20px">
+ <li><b>Mar-25 regular, summarization:</b> the scores put d3 and d4 on top (4.17 each), but the key picks d5 and d4.</li>
+ <li><b>Mar-25 regular, arc-eager:</b> the key uses RIGHT-ARC for fell → apple. The head is to the right, so it is LEFT-ARC.</li>
+ <li><b>Oct-24 sample, forward algorithm Q2:</b> the key mixes up the transition rows. Correct: α₂(S1) = 0.1044, α₂(S2) = 0.1204, P(X Y) = 0.2248.</li>
+ <li><b>ROUGE-1:</b> one key divides by the raw summary (2/9), another by the preprocessed reference (2/5). Pick one, say which, and stay consistent.</li>
+ <li><b>Self-attention keys</b> sometimes show the masked matrix unchanged. Always write −∞ above the diagonal, then softmax.</li>
+ <li><b>Mar-25 makeup, PCFG:</b> the sentence uses "a" but the grammar only has "the" and "an". State "assume Det → a = 0.4, as for 'an'".</li>
+ <li><b>24-25 makeup, PCFG:</b> "the computer works with internet" can't be parsed: no rule produces "with". Say so, then parse what you can or add an assumed PP rule.</li>
+ <li><b>Session-wise sheet, degree centrality:</b> it gives Professor a degree of 2 by counting outgoing edges only. With the incoming hasAdvisor edge it is 3. State your convention.</li>
+ <li><b>Ice-cream diagram:</b> π = [.2, .8] is in the order [COLD, HOT], so P(start H) = 0.8.</li>
+ <li><b>Makeup TP top-down key:</b> writes the backup as ((DET N)1). The full backup state is ((DET N VP)1). Keep VP in every state.</li>
+ </ul>
+</div>
+</section>
+
+<section class="band" id="hall" style="background:var(--band);color:#fff">
+<div class="wrap two">
+ <div>
+  <h2>In the hall on Sunday</h2>
+  <ul style="padding-left:20px">
+   <li>150 minutes for 40 marks is about 3½ minutes a mark: about 20 minutes for a 6-mark question.</li>
+   <li>Start with the numerical you are fastest at. A good first 20 minutes calms everything after.</li>
+   <li>Stuck past the time? Write the formula and table headings, leave half a page, move on. Come back at the end.</li>
+   <li>Keep the last 15 minutes to reread the question numbers, the boxed answers and your assumptions.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Exam morning</h2>
+  <ul style="padding-left:20px">
+   <li>Nothing new. Read your mistake log and the red trap lines on each card: 30 minutes, no more.</li>
+   <li>Pack: hall ticket, ID, calculator, two pens, a pencil and ruler for trees and tables.</li>
+   <li>Sleep matters more than a last hour of study for recall.</li>
+  </ul>
+ </div>
+</div>
+</section>
+
+<section class="band"><div class="wrap"><footer>Sources: the 8 end-sem papers and keys in your project files, 19-Question bank, Self-Study session-wise numericals, the lecture slides and the AIML ZG530 handout. Mock questions are new and written for practice.</footer></div></section>
+
+<script>
+{
+const T=[
+ {t:"Parsing: PCFG, CKY, top-down",p:[1,1,1,1,1,1,1,1],c:"r3"},
+ {t:"WSD: Lesk and theory",p:[1,1,1,1,1,1,1,1],c:"r7"},
+ {t:"Ontology, KG, semantic web",p:[1,1,1,1,1,1,1,1],c:"r14"},
+ {t:"HMM: Viterbi / forward",p:[1,1,1,1,1,1,1,0],c:"r1"},
+ {t:"Transformer / enc-dec theory",p:[0,1,1,1,0,0,1,1],c:"t-tr"},
+ {t:"Self-attention sum",p:[1,0,0,0,1,1,1,0],c:"r9"},
+ {t:"Cosine: embeddings, senses",p:[1,0,0,0,1,1,0,1],c:"r8"},
+ {t:"Summarization + ROUGE",p:[1,0,0,0,1,1,1,0],c:"r10"},
+ {t:"Dependency parsing",p:[1,0,0,1,1,0,1,0],c:"r6"},
+ {t:"Neural net size, one-hot",p:[0,1,1,1,1,0,0,0],c:"r12"},
+ {t:"N-gram LM, smoothing",p:[0,1,1,0,0,0,0,1],c:"r11"},
+ {t:"RAG, LLMs, few-shot",p:[0,2,2,0,0,0,0,2],c:"r13"}
+];
+const H=[["Oct 24","1"],["24-25 M","2"],["Feb 25","3"],["Mar 25 M","4"],["Mar 25","5"],["TP M","6"],["TP R","7"],["May 26","8"]];
+const g=document.getElementById("grid");
+g.innerHTML='<div class="h" style="text-align:left" data-s="Topic">Topic</div>'+H.map(h=>`<div class="h" data-s="${h[1]}">${h[0]}</div>`).join("")+'<div class="h nh">Papers</div>'+
+ T.map(r=>`<div class="t"><a href="#${r.c}">${r.t}</a></div>`+r.p.map(v=>`<div class="c ${v==1?"on":v==2?"new":""}"></div>`).join("")+`<div class="n">${r.p.filter(Boolean).length} / 8</div>`).join("");
+
+const now=new Date();const ex=new Date(2026,11,13);const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const dd=Math.round((ex-today)/864e5);
+document.getElementById("cd").textContent=dd>0?dd:(dd==0?"Today":"Done");
+document.getElementById("cdl").textContent=dd>1?"days to the exam":dd==1?"day to the exam":dd==0?"exam day: good luck":"exam finished";
+
+const D=[
+ {d:"Sun 6",n:"Tonight, 45 min",ts:["Read the 6-step method above and set up a mistake-log notebook","Cold attempt: May-26 paper Q2 (Lesk on 'deposit') with no help, to see where you stand","Skim the topic map and the card list so you know the whole syllabus fits on 15 cards"]},
+ {d:"Mon 7",n:"HMM day",ts:["Read 'Understand it': HMM. Then learn cards: HMM Viterbi and Forward + Bayes","Practise: Mar-25 'time flies' and Sunny/Rainy · makeup TP 'He likes to play' · 'The girl laughed'","Practise: ice cream (3,1,3), (1,3,3), (1,1,3); check against the answers on the card","Practise: regular TP 'run fast' and 'A B' (assume uniform start, say so)","Mock papers: Q2 of Papers 2, 3 and 4","Blank recall: Viterbi card, last thing tonight"]},
+ {d:"Tue 8",n:"Constituency parsing",ts:["Recall: Viterbi (1 day later)","Read 'Understand it': constituency parsing. Then learn cards: PCFG, CKY, top-down","Practise PCFG: May-26 Q5 (researcher) · Feb-25 'dog chased a cat' · Mar-25 makeup 'professor teaches' · 'man saw man with telescope'","Practise CKY: Mar-25 'The apple fell from the tree' including the CNF step","Practise top-down: regular TP 'flying fish' · makeup TP 'extremely hot desert' · bank 'The guy ate pizza'","Mock papers: Q3 of Papers 2, 3 and 4, and Q5 of Paper 5"]},
+ {d:"Wed 9",n:"Dependency, WSD, ontology",ts:["Recall: Viterbi (2 days) and PCFG (1 day)","Read 'Understand it': dependency, word senses, ontologies. Then learn their cards","Practise: Mar-25 arc-eager table for 'The apple fell from the tree' · trees for 'The man shouted loudly' and 'The desert became very hot'","Practise Lesk: 'light' (regular TP and Mar-25) · 'flies' · 'bug' · 'deposit'","Practise: RDF inference graph (makeup TP Q5a) and the movie ontology (Mar-25 Q5b)","Mock papers: Q4 and Q5 of Papers 2, 3 and 4, and Q2 of Paper 5"]},
+ {d:"Thu 10",n:"Vectors, attention, LMs",ts:["Recall: PCFG + CKY (2 days) and Lesk + arc-eager (1 day)","Read 'Understand it': language models, word vectors, attention. Then learn their cards","Practise: May-26 Q1a (doctor − nurse + physician) · 'bank' senses · 'run' senses","Practise attention: 'Dream Big' · 'Stay Curious' · 'Hello World'","Practise: May-26 Q4b (Rama bigram) · NN parameter questions from the 3 DSECC papers","Mock papers: Q1 and Q6 of Papers 2, 3 and 4, and Q1 of Paper 5"]},
+ {d:"Fri 11",n:"Summarization, RAG, theory",ts:["Recall: Viterbi (4 days), dependency + Lesk (2 days), attention (1 day)","Read 'Understand it': RAG, summarization, LLMs. Then learn their cards","Practise: Harry Potter (makeup TP) · shepherd boy (regular TP) · Anna/Tom (Mar-25; spot the key slip)","Theory pass 1: RAG architecture, Vector DB vs KG, transformer types, semantic web + LLMs","Theory pass 1: the rest of the theory sheet, writing just the point headings from memory","Mock papers: Q7 of Papers 2, 3 and 4, and Q3, Q4, Q6 of Paper 5"]},
+ {d:"Sat 12",n:"Mock day",ts:["Mock Paper 1, timed 2½ hours, at the same hour as your exam slot","Mark with the key; write every lost mark in the mistake log","Redo each wrong question from its card, then blank-recall all 15 cards (about 3 minutes each)","Theory pass 2: say each answer's headings out loud","Stop by 9 pm. Pack calculator, hall ticket, ID, pens"]},
+ {d:"Sun 13",n:"Exam",ts:["Morning: mistake log + the red trap lines only. Nothing new","In the hall: assumptions first, formula before numbers, one cell per line"]}
+];
+let st={};try{st=JSON.parse(localStorage.getItem("ec3plan")||"{}")}catch(e){}
+const todayKey=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][now.getDay()]+" "+now.getDate();
+const ul=document.getElementById("days");
+ul.innerHTML=D.map((x,i)=>`<li class="day${x.d==todayKey&&now.getMonth()==11?" today":""}"><div class="d">${x.d}<small>${x.n}</small></div><div>${x.ts.map((t,j)=>{const k=i+"-"+j;return `<div class="task${st[k]?" done":""}"><input type="checkbox" id="t${k}" data-k="${k}"${st[k]?" checked":""}><label for="t${k}">${t}</label></div>`}).join("")}</div></li>`).join("");
+ul.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;st[k]=e.target.checked;e.target.parentElement.classList.toggle("done",e.target.checked);try{localStorage.setItem("ec3plan",JSON.stringify(st))}catch(err){}});
+
+const R=[
+{id:"r1",t:"HMM Viterbi: best tag / weather sequence",p:"A",
+ w:"\"Find the most likely POS sequence\", \"disambiguate the tag of 'play'\", \"hidden sequence for (3,1,3) ice creams\".",
+ f:"v₁(s) = π(s) · b_s(o₁)\nvₜ(s) = max over q [ vₜ₋₁(q) · a(q→s) ] · b_s(oₜ)   ← keep the arrow (which q won)\nAnswer = best cell in last column, then follow arrows back",
+ s:["Grid: rows = states (tags), columns = words/observations.","Write π (the &lt;s&gt; or START row), A (row = from, column = to) and B (row = state, column = word).","Column 1: π × emission for every state, one line each.","Each later cell: write prev × transition × emission for EVERY previous state, circle the largest, draw its arrow.","Last column: pick the largest value.","Backtrack along the arrows, then write the sequence left to right with its probability."],
+ x:["Viterbi uses MAX; Forward uses SUM. Never mix them.","A '–' or missing emission means 0.","No start probabilities? Assume equal (1/3 each for 3 tags) and write that as an assumption.","The answer is the whole path, not only the last tag."],
+ e:`<p><b>Mar-25 regular Q2A, "time flies"</b> (3 marks). π: NN 0.6, VB 0.4. A: NN→NN 0.3, NN→VB 0.7, VB→NN 0.8, VB→VB 0.2. B: time NN 0.7 VB 0.3; flies NN 0.4 VB 0.6.</p>
+<div class="scroll"><table class="calc"><tr><th></th><th>time</th><th>flies</th></tr>
+<tr><th>NN</th><td>0.6×0.7 = 0.42</td><td>NN: 0.42×0.3×0.4 = 0.0504 ✓<br>VB: 0.12×0.8×0.4 = 0.0384<br>= 0.0504 ← NN</td></tr>
+<tr><th>VB</th><td>0.4×0.3 = 0.12</td><td>NN: 0.42×0.7×0.6 = <span class="best">0.1764</span> ✓<br>VB: 0.12×0.2×0.6 = 0.0144<br>= 0.1764 ← NN</td></tr></table></div>
+<p>Best end: VB (0.1764) ← NN. <b>time/NN flies/VB.</b></p>
+<p><b>Ice cream (Jurafsky diagram):</b> π H 0.8, C 0.2 · H→H 0.6, H→C 0.4, C→H 0.5, C→C 0.5 · P(1|H) 0.2, P(3|H) 0.4, P(1|C) 0.5, P(3|C) 0.1. For (3,1,3): t1 H 0.32, C 0.02 · t2 H 0.0384←H, C 0.064←H · t3 H <span class="best">0.0128</span>←C, C 0.0032←C. <b>Answer H C H.</b> Check yourself: (1,3,3) → H H H, 0.009216; (1,1,3) → H C H, 0.0064.</p>`},
+{id:"r2",t:"HMM Forward and one-step Bayes",p:"B",
+ w:"\"Probability of the observation sequence\", \"use the forward algorithm\", \"probability of each state after observing Dry\".",
+ f:"α₁(s) = π(s) · b_s(o₁)\nαₜ(s) = [ Σ over q  αₜ₋₁(q) · a(q→s) ] · b_s(oₜ)\nP(O) = Σ over s  α_T(s)\nBayes: P(S | o) = P(o | S)·P(S) / Σ P(o | S')·P(S')",
+ s:["Same grid as Viterbi.","Column 1 is identical to Viterbi.","Each later cell: add up prev × transition for all previous states, then multiply by the emission once.","Total probability = sum of the last column.","For 'which state given one observation': numerators, sum them, divide."],
+ x:["SUM, not max. No arrows needed.","Multiply the emission once, after the bracket.","Read transitions row = from."],
+ e:`<p><b>Oct-24 sample Q2</b> (corrected; the key mixes rows). π S1 0.6, S2 0.4 · S1→S1 0.7, S1→S2 0.3, S2→S1 0.6, S2→S2 0.4 · X: S1 0.6, S2 0.4 · Y: S1 0.3, S2 0.7.</p>
+<div class="fx">α₁(S1) = 0.6×0.6 = 0.36      α₁(S2) = 0.4×0.4 = 0.16
+α₂(S1) = (0.36×0.7 + 0.16×0.6) × 0.3 = 0.348×0.3 = 0.1044
+α₂(S2) = (0.36×0.3 + 0.16×0.4) × 0.7 = 0.172×0.7 = 0.1204
+P(X Y) = 0.1044 + 0.1204 = 0.2248</div>
+<p><b>Mar-25 Q2B:</b> P(S|Dry) = 0.56 / (0.56 + 0.09) = 0.862, P(R|Dry) = 0.138.</p>`},
+{id:"r3",t:"PCFG: probability of a parse tree",p:"A",
+ w:"\"Compute the probability of the parse tree\", \"recalculate if NP → Det N changes\", \"which parse is preferred\".",
+ f:"P(tree) = Π P(rule) over every rule used, lexical rules included\nAmbiguity: compute P for each tree, choose the larger",
+ s:["Draw the tree top-down: S, then NP VP, down to the words.","List every rule used, one per line, with its probability. Include Det → the, N → …","Mark rules used twice (NP → Det N for subject and object).","Multiply step by step, writing the running product.","Rule changed? Replace it every time it appears and recompute.","Two trees? Compute both, compare, and explain the meaning of the winner."],
+ x:["Forgetting the lexical rules (Det → the = 1.0 still goes in the list).","A word missing from the lexicon: say so and assume a value.","A sentence the grammar can't produce: say it can't be parsed, then state the rule you assume.","'The' with a capital is the same as 'the'."],
+ e:`<p><b>May-26 regular Q5</b>, "the researcher published the article".</p>
+<div class="fx">S → NP VP 1.0 · NP → Det N 0.6 · Det → the 1.0 · N → researcher 0.5
+VP → V NP 0.8 · V → published 1.0 · NP → Det N 0.6 · Det → the 1.0 · N → article 0.5
+P = 1.0 × 0.6 × 0.5 × 0.8 × 0.6 × 0.5 = 0.072
+NP → Det N = 0.4:  1.0 × 0.4 × 0.5 × 0.8 × 0.4 × 0.5 = 0.032</div>
+<p>Check yourself: Feb-25 "The dog chased a cat" = 0.009072 · Mar-25 makeup "The professor teaches a student" (assume a = 0.4) = 0.0180 · "man saw man with telescope": NP-attach 0.06174, VP-attach <span class="best">0.08232</span>, so VP attachment (the telescope was used to see).</p>
+<p><b>Why PCFG over CFG (part e):</b> a CFG gives every parse of an ambiguous sentence equal standing; a PCFG scores each tree from treebank counts, so the parser can rank parses and pick the most likely.</p>`},
+{id:"r4",t:"CKY parse table",p:"B",
+ w:"\"Create a constituency parse table using the CKY algorithm\", \"show the final chart\".",
+ f:"Grammar must be in CNF: A → B C or A → word\ncell[i,j] gets A if A → B C with B in cell[i,k] and C in cell[k+1,j], for every k\nSentence is grammatical if S is in cell[1,n]",
+ s:["Convert to CNF (often 2 marks): split long right-hand sides with new symbols, e.g. VP → V Det N becomes VP → V X1, X1 → Det N.","Number the words 1…n.","Diagonal cells: the word's categories.","Span 2, then 3, up to n: try every split point and every rule.","S in the top cell means a parse exists; draw the tree by following which splits made S."],
+ x:["Skipping the CNF step.","Trying only one split point: a span of 4 has 3 splits.","Leaving cells blank: write '–' so the examiner sees you checked."],
+ e:`<p><b>Mar-25 regular Q3</b>, "The apple fell from the tree". CNF: VP → V X1, X1 → Det N; VP → V X2, X2 → P NP. Other rules are already CNF.</p>
+<div class="scroll"><table class="calc"><tr><th>span</th><th>cell</th><th>how</th></tr>
+<tr><td>1</td><td>[1]Det [2]N [3]V [4]P [5]Det [6]N</td><td>lexicon</td></tr>
+<tr><td>2</td><td>[1,2] NP · [5,6] NP, X1</td><td>Det + N</td></tr>
+<tr><td>3</td><td>[4,6] PP, X2</td><td>P + NP[5,6]</td></tr>
+<tr><td>4</td><td>[3,6] VP</td><td>V + X2[4,6]</td></tr>
+<tr><td>6</td><td>[1,6] <span class="best">S</span></td><td>NP[1,2] + VP[3,6]</td></tr></table></div>
+<p>Every other cell is empty. Tree: S → NP(The apple) VP(fell PP(from NP(the tree))).</p>`},
+{id:"r5",t:"Top-down depth-first parsing (state and backup table)",p:"B",
+ w:"\"Using depth-first simple top-down parsing, work out the steps till the phrase … is parsed. One line per step.\"",
+ f:"State = ((symbols still to match) position)\nExpand the leftmost non-terminal with its FIRST rule; push the other rules onto backup\nWord matches the leftmost POS → drop it, position + 1\nNo match → discard the state, pop the top backup state",
+ s:["Number the gaps: 1The 2flying 3fish 4jumped …","Step 1: ((S)1). Step 2: ((NP VP)1).","Expand NP with the first NP rule; the other NP rules go to Backup as full states.","Match words left to right, one step per word, one-line comment each.","Dead end: write 'discard', then restore the top backup state as the next step.","Stop when the asked phrase is consumed and say \"'…' parsed as NP\"."],
+ x:["Backup holds the whole state, VP included.","Try rules in the order the grammar lists them.","Position moves only when a word is matched."],
+ e:`<p><b>AIML regular TP Q3</b>, "The flying fish jumped out of the water", NP → Det N | Det Adj N.</p>
+<div class="scroll"><table class="calc"><tr><th>#</th><th>State</th><th>Backup</th><th>Comment</th></tr>
+<tr><td>1</td><td>((S)1)</td><td></td><td>start</td></tr>
+<tr><td>2</td><td>((NP VP)1)</td><td></td><td>S → NP VP</td></tr>
+<tr><td>3</td><td>((Det N VP)1)</td><td>((Det Adj N VP)1)</td><td>NP's 1st rule; 2nd saved</td></tr>
+<tr><td>4</td><td>((N VP)2)</td><td>((Det Adj N VP)1)</td><td>'The' is Det</td></tr>
+<tr><td>5</td><td>((Det Adj N VP)1)</td><td></td><td>'flying' not N: discard, pop backup</td></tr>
+<tr><td>6</td><td>((Adj N VP)2)</td><td></td><td>'The' is Det</td></tr>
+<tr><td>7</td><td>((N VP)3)</td><td></td><td>'flying' is Adj</td></tr>
+<tr><td>8</td><td>((VP)4)</td><td></td><td>'fish' is N: NP parsed</td></tr></table></div>`},
+{id:"r6",t:"Dependency tree and arc-eager transitions",p:"A",
+ w:"\"Draw the dependency parse tree\", \"show the first 6 arc-eager transitions\", \"transition vs graph-based\".",
+ f:"Start: Stack [ROOT], Buffer [all words], Arcs { }\nSHIFT: push buffer front onto stack\nLEFT-ARC(l): buffer front is head of stack top → add front→top, pop stack (top must have no head)\nRIGHT-ARC(l): stack top is head of buffer front → add top→front, push front\nREDUCE: pop stack top (only if it already has a head)",
+ s:["Find the main verb: it is the root.","Attach subject (nsubj), object (dobj), det, amod, advmod, prep → pobj, each arrow from head to dependent.","Draw the tree, then fill the table: Step | Transition | Stack | Buffer | Arc added.","At each step ask: is the buffer front the head of the stack top (LEFT-ARC)? Is the stack top its head (RIGHT-ARC)? Else SHIFT, or REDUCE if the top is finished.","Graph-based: score all edges, keep the maximum spanning tree; tree score = sum of its edges."],
+ x:["LEFT-ARC means the arrow points left: the head is on the right.","Never REDUCE a word that has no head yet.","Arc-standard (session sheet) works on the top two stack items instead; say which system you use."],
+ e:`<p><b>Mar-25 regular Q4c</b>, "The apple fell from the tree" (arcs as in the key: fell → from → tree).</p>
+<div class="scroll"><table class="calc"><tr><th>#</th><th>Transition</th><th>Stack</th><th>Buffer</th><th>Arc</th></tr>
+<tr><td>0</td><td></td><td>ROOT</td><td>The apple fell from the tree</td><td></td></tr>
+<tr><td>1</td><td>SHIFT</td><td>ROOT The</td><td>apple fell …</td><td></td></tr>
+<tr><td>2</td><td>LEFT-ARC det</td><td>ROOT</td><td>apple fell …</td><td>apple→The</td></tr>
+<tr><td>3</td><td>SHIFT</td><td>ROOT apple</td><td>fell from …</td><td></td></tr>
+<tr><td>4</td><td>LEFT-ARC nsubj</td><td>ROOT</td><td>fell from …</td><td>fell→apple</td></tr>
+<tr><td>5</td><td>RIGHT-ARC root</td><td>ROOT fell</td><td>from the tree</td><td>ROOT→fell</td></tr>
+<tr><td>6</td><td>RIGHT-ARC prep</td><td>ROOT fell from</td><td>the tree</td><td>fell→from</td></tr>
+<tr><td>7</td><td>SHIFT</td><td>… from the</td><td>tree</td><td></td></tr>
+<tr><td>8</td><td>LEFT-ARC det</td><td>… from</td><td>tree</td><td>tree→the</td></tr>
+<tr><td>9</td><td>RIGHT-ARC pobj</td><td>… from tree</td><td>empty</td><td>from→tree</td></tr>
+<tr><td>10</td><td>REDUCE ×3</td><td>ROOT</td><td>empty</td><td>done</td></tr></table></div>
+<p>Graph-based check (session sheet): approved→Manager 7 + approved→proposal 8 + approved→quickly 6 = <b>21</b>.</p>`},
+{id:"r7",t:"Simplified Lesk word sense disambiguation",p:"A",
+ w:"\"Using the (simplified) Lesk algorithm, disambiguate …\", given glosses and example sentences.",
+ f:"context = sentence words − stop words − the target word\nsignature(sense) = gloss words + example words − stop words\nscore(sense) = | context ∩ signature |   → choose the max; tie or all zero → most frequent (first) sense",
+ s:["Write the algorithm in 4 lines (often 1 mark on its own).","List the context set.","List the signature set of each sense.","Overlap table: Sense | common words | count.","Choose the max and justify in one line; state assumptions (stop list, stemming yes or no, examples included)."],
+ x:["Counting the target word itself, or stop words like 'the'.","Stemming silently: if you match 'played' with 'play', say so.","All zero: fall back to the first (most frequent) sense and say so."],
+ e:`<p><b>May-26 regular Q2</b>, "The customer made a deposit at the bank before leaving the city."</p>
+<div class="scroll"><table class="calc"><tr><th>Sense</th><th>Signature</th><th>Overlap</th></tr>
+<tr><td colspan="3">Context: {customer, made, bank, before, leaving, city}</td></tr>
+<tr><td>S1 sedimentation</td><td>sedimentation, alluviation, phenomenon, sediment, gravel, accumulating</td><td>0</td></tr>
+<tr><td>S2 sediment</td><td>sediment, matter, deposited, natural, process</td><td>0</td></tr>
+<tr><td>S3 deposition</td><td>deposition, natural, process, laying, down, something</td><td>0</td></tr>
+<tr><td>S4 bank deposit</td><td>bank, money, deposited, similar, institution</td><td class="best">1 (bank)</td></tr></table></div>
+<p><b>S4, money deposited in a bank.</b> Assumptions: stop words removed, no stemming, 'deposit' itself not counted.</p>`},
+{id:"r8",t:"Cosine similarity: analogies and word senses",p:"A",
+ w:"\"Compute v(a) − v(b) + v(c)\", \"cosine similarity with …\", \"which sense is the contextual embedding closest to\".",
+ f:"A·B = a₁b₁ + a₂b₂ + a₃b₃\n|A| = √(a₁² + a₂² + a₃²)\ncos(A,B) = A·B / (|A| |B|)      cosine distance = 1 − cos",
+ s:["Do the vector sum element by element, one element per line.","Dot product: write each product, then add.","Each magnitude separately.","Divide; 3 decimals.","Interpret: near 1 = same direction (similar), 0 = unrelated, negative = opposite.","For senses: compute cos with every sense, the largest wins (smallest distance)."],
+ x:["(−a)(−b) is positive.","√ of the sum, not sum of the roots.","'Rank by increasing distance' is the reverse of similarity order."],
+ e:`<p><b>May-26 regular Q1a</b>: doctor [0.5, 0.3, 0.8], nurse [0.6, 0.2, 0.5], physician [0.45, 0.25, 0.48], surgeon [0.4, 0.35, 0.75].</p>
+<div class="fx">r = doctor − nurse + physician = [0.35, 0.35, 0.78]
+r·surgeon = 0.14 + 0.1225 + 0.585 = 0.8475
+|r| = √0.8534 = 0.9238     |surgeon| = √0.845 = 0.9192
+cos = 0.8475 / 0.8492 = 0.998</div>
+<p>Very close to surgeon. Meaning: subtracting nurse removes the shared hospital-care direction, adding physician adds the medical-doctor direction, so the result lands on another doctor-type word. Vector arithmetic captures relations as directions (king − man + woman ≈ queen).</p>
+<p>Check yourself, "bank" [2,6,2]: N1 financial <span class="best">0.995</span>, N2 sloping land 0.980, V1 0.981, V3 0.870 → financial institution.</p>`},
+{id:"r9",t:"Self-attention with Q, K, V, masking and softmax",p:"A",
+ w:"\"Demonstrate a single attention head for the sentence 'Dream Big'. Apply score normalization, masking and softmax.\"",
+ f:"Q = X·Wq   K = X·Wk   V = X·Wv\nscores = Q·Kᵀ / √dk\nmask: set every cell above the diagonal to −∞\nweights = softmax of each row\noutput = weights · V",
+ s:["Write X, one row per token.","Q, K, V: each row × matrix. [a b]·[[p q],[r s]] = [ap + br, aq + bs].","Q·Kᵀ: cell (i, j) = Qᵢ · Kⱼ.","Divide by √dk (dk = 2 gives 1.41).","Mask the upper triangle with −∞.","Softmax each row: eˣ / row sum; masked cells become 0.","Weights × V, 2 decimals, and label rows by token."],
+ x:["Kᵀ: multiply a Q row with a K row, not a column.","Softmax goes row by row.","Don't mask unless asked (or a decoder is stated); follow the question on scaling."],
+ e:`<p><b>AIML regular TP Q6b</b>, "Dream Big": X Dream [1,1], Big [1,0]; Wq [[0,1],[1,0]], Wk = I, Wv [[1,2],[2,1]].</p>
+<div class="fx">Q: Dream [1,1]  Big [0,1]     K: Dream [1,1]  Big [1,0]     V: Dream [3,3]  Big [1,2]
+QKᵀ = [[2, 1], [1, 0]]   ÷1.41 → [[1.41, 0.71], [0.71, 0.00]]
+mask → [[1.41, −∞], [0.71, 0.00]]
+softmax: row 1 [1.00, 0.00]; row 2 e^0.71 = 2.03, e^0 = 1 → [0.67, 0.33]
+output: Dream [3.00, 3.00]   Big 0.67·[3,3] + 0.33·[1,2] = [2.34, 2.67]</div>
+<p>Check yourself: "Stay Curious" gives [[5,5],[5,5]]; "Hello World" (identity, no scaling) gives [[0.73,0.27],[0.27,0.73]].</p>`},
+{id:"r10",t:"Extractive summarization and ROUGE-1",p:"A",
+ w:"\"Preprocess\", \"saliency score using TF × N/DF normalized by sentence size\", \"top-2 in reverse chronological order\", \"ROUGE-1\".",
+ f:"weight(w) = TF(w, d) × N / DF(w)\nscore(d) = Σ weights / number of words in d after preprocessing\nROUGE-1 recall = overlap / reference unigrams\nprecision = overlap / system unigrams     F1 = 2PR / (P + R)",
+ s:["Preprocess every document: lowercase, remove the given stop words and punctuation (lemmatize only if asked).","TF/DF table: one row per word.","Weight each word, add, divide by the word count.","Rank, take top-k, then order them as asked (reverse chronological = the later document first).","ROUGE: list both unigram sets, find the overlap, give R, P and F1.","State whether ROUGE uses preprocessed text."],
+ x:["A repeated word: TF = 2, and it counts twice in the length.","Reverse chronological order, not score order.","Removing words that are not in the given stop list."],
+ e:`<p><b>AIML makeup TP Q2</b>, Harry Potter documents, N = 5.</p>
+<div class="scroll"><table class="calc"><tr><th>doc</th><th>weights</th><th>score</th></tr>
+<tr><td>d1 harry brave boy</td><td>5/3 + 5 + 5/2 = 9.17</td><td>3.06</td></tr>
+<tr><td>d2 harry shouted hermione</td><td>5/3 + 5/2 + 5/3 = 5.83</td><td>1.94</td></tr>
+<tr><td>d3 hermione shouted expecto patronum</td><td>5/3 + 5/2 + 5 + 5 = 14.17</td><td class="best">3.54</td></tr>
+<tr><td>d4 ron funny boy</td><td>5/2 + 5 + 5/2 = 10</td><td class="best">3.33</td></tr>
+<tr><td>d5 harry ron hermione friends</td><td>5/3 + 5/2 + 5/3 + 5 = 10.83</td><td>2.71</td></tr></table></div>
+<p>Summary: d4 then d3. ROUGE-1 against "harry ron hermione good friends" (preprocessed, 5 words): overlap {ron, hermione} = 2. R = 2/5 = 0.40, P = 2/7 = 0.29, F1 = 0.33.</p>`},
+{id:"r11",t:"Bigram model, Laplace smoothing, perplexity",p:"A",
+ w:"\"Compute the probability of the sentence using bigrams with add-1 smoothing\", \"why do zeros occur\".",
+ f:"MLE: P(w | v) = C(v w) / C(v)\nLaplace: P(w | v) = (C(v w) + 1) / (C(v) + V)\nP(sentence) = product over its bigrams, &lt;s&gt; … &lt;/s&gt;\nPerplexity = P(w₁…w_N)^(−1/N)",
+ s:["Add &lt;s&gt; and &lt;/s&gt; to every training sentence.","Count unigrams (as histories) and the bigrams you need.","V = number of distinct word types; include &lt;/s&gt;, exclude &lt;s&gt;. Write this as an assumption.","One line per bigram of the test sentence: (count + 1) / (history count + V).","Multiply; say why MLE would give 0."],
+ x:["C(v) is the count of the previous word.","Forgetting the final word → &lt;/s&gt; bigram.","Changing V halfway: fix it once."],
+ e:`<p><b>May-26 regular Q4b</b>: "Rama is brave. Rama went to forest. Rama is king." Test: "Rama is kind".</p>
+<div class="fx">Counts: &lt;s&gt; 3, Rama 3, is 2, kind 0     V = 8 (Rama is brave went to forest king &lt;/s&gt;)
+P(Rama | &lt;s&gt;) = (3+1)/(3+8) = 4/11
+P(is | Rama)  = (2+1)/(3+8) = 3/11
+P(kind | is)  = (0+1)/(2+8) = 1/10
+P(&lt;/s&gt; | kind) = (0+1)/(0+8) = 1/8
+P = 4/11 × 3/11 × 1/10 × 1/8 = 0.00124</div>
+<p>If you add 'kind' to the vocabulary, V = 9 and P = 0.00084. Either is fine if stated. MLE gives 0 because "is kind" never occurs: that is the zeros problem smoothing fixes.</p>`},
+{id:"r12",t:"Neural network size and one-hot vectors",p:"B",
+ w:"\"How many weight parameters (excluding biases)\", \"how do parameters scale with layers\", \"one-hot encode the sentence with 8 vocabulary words\".",
+ f:"weights = Σ (units in layer i × units in layer i+1)\nbiases = units in every non-input layer\none-hot: vector length = |V|, a single 1 at the word's index",
+ s:["Write the layer sizes as a chain: 6 → 8 → 3.","Multiply each neighbouring pair, then add.","Added layer: recompute the whole chain, then give the difference.","One-hot: list the vocabulary (lowercased, first-appearance order), number it, write one vector per word in the sentence."],
+ x:["Repeated words ('the', 'a' and 'A') share one vector.","Weights only unless biases are asked.","Scaling: parameters grow linearly with depth and with the product of neighbouring widths."],
+ e:`<div class="fx">4 → 5 → 2      = 20 + 10 = 30 weights (+7 biases)
+6 → 5 → 3 → 2  = 30 + 15 + 6 = 51
+6 → 8 → 3      = 48 + 24 = 72
+6 → 8 → 5 → 3  = 48 + 40 + 15 = 103   (31 more)</div>
+<p>"A fast rabbit jumps over a sleepy turtle": V = {a, fast, rabbit, jumps, over, sleepy, turtle}, so a = [1,0,0,0,0,0,0] … turtle = [0,0,0,0,0,0,1], and both "A" and "a" get [1,0,0,0,0,0,0].</p>
+<p>Mar-25 fill-in-the-blank net (window 2 each side): input = 4 one-hot context words → embeddings E (|V|×d) concatenated (4d) → hidden h = σ(W·e + b), W is 3×4d → output ŷ = softmax(U·h), U is |V|×3.</p>`},
+{id:"r13",t:"RAG numericals: chunking, BM25, RRF, hit rate, token budget",p:"A",
+ w:"May 2026 had 10 marks on RAG. Expect the architecture plus a small sum from the session 14 slides.",
+ f:"overlap = chunk_size − stride\nBM25 (slides): Σ idf(t) · tf / (tf + k(1 − b + b·|D|/avgdl)),  idf = log₁₀(N/df)\nRRF(d) = Σ 1/(60 + rank in each list)\nhit rate@k = queries with the answer in top-k / all queries\nchunks that fit = ⌊(window − instructions − history − answer room) / chunk size⌋",
+ s:["Write the formula with the question's k and b.","Make a term table: tf in each document, df, idf.","Compute per term per document, then add per document and rank.","RRF uses ranks, never raw scores: a chunk found by both lists usually wins.","Round chunk counts down."],
+ x:["Textbook BM25 multiplies the top by (k+1); use the formula the question gives (the ranking doesn't change).","The online query must use the same embedding model as the offline index."],
+ e:`<p><b>Slides:</b> Q = "apple banana", k = 1.5, b = 0.75, avgdl = 3.67, idf = log₁₀(3/2) = 0.176. D1 = 0.115 + 0.068 = <b>0.182</b> &gt; D2 = 0.098 &gt; D3 = 0.077.</p>
+<p><b>RRF:</b> A is dense rank 2 and BM25 rank 3: 1/62 + 1/63 = 0.0320. B and C are each first in one list only: 1/61 = 0.0164. A wins.</p>
+<p><b>Token budget:</b> 8,192 − 650 − 1,400 − 1,000 = 5,142 → ⌊5,142/512⌋ = 10 chunks. On a 4K model: 1,046 → 2 chunks.</p>`},
+{id:"r14",t:"Ontology and knowledge graph sums",p:"A",
+ w:"\"Draw the KG showing a derived inference\", \"convert facts to RDF triples\", \"similarity using ontology distance\", \"design an ontology\".",
+ f:"Triple = (subject, predicate, object)\nrdfs:subClassOf is transitive; rdf:type + subClassOf ⇒ the instance belongs to every superclass\npath similarity = 1 / (1 + shortest path length)\ndegree = number of edges touching the node (in + out)",
+ s:["Draw classes as ovals, instances as rectangles, literals in quotes.","Solid arrows for the given triples.","Dashed arrows for derived facts, labelled 'inferred'.","Ontology design: classes, properties with domain and range, relations, axioms (disjointWith, subClassOf, inverseOf, cardinality), written as triples."],
+ x:["rdf:type links an instance to a class; rdfs:subClassOf links class to class.","Properties are inherited down subClassOf (Person hasEmail ⇒ Faculty hasEmail)."],
+ e:`<p><b>AIML makeup TP Q5a:</b> Faculty rdf:type Person; Person ⊑ Animal ⊑ LivingThing ⊑ Object. Derived: Faculty is an Animal, a LivingThing and an Object, and Faculty hasEmail EmailId.</p>
+<p><b>Session sheet:</b> Dog–Cat path 2 → 1/3 = 0.333; Dog–Sparrow path 4 → 1/5 = 0.2. Dog and Cat are closer.</p>
+<p><b>Mar-25 Q5b movie ontology:</b> classes Movie, Person, Actor ⊑ Person, Actress ⊑ Person, Director ⊑ Person; directedBy (Movie → Director) inverseOf directs; hasActor, hasActress; actedIn inverseOf hasActor; Movie disjointWith Person.</p>`},
+{id:"r15",t:"BLEU score",p:"C",
+ w:"Question bank only, not in the recent papers: learn it last.",
+ f:"pₙ = clipped matching n-grams / candidate n-grams\nBP = 1 if c &gt; r, else e^(1 − r/c)\nBLEU = BP × (p₁ · p₂ · … · p_N)^(1/N)",
+ s:["List candidate n-grams for each n.","Clip each match at its count in the reference.","Brevity penalty from the lengths.","Geometric mean, times BP."],
+ x:["Any pₙ = 0 makes BLEU = 0.","Clipping: 'the the the' against one 'the' counts 1."],
+ e:`<p>Reference "the cat is on the mat", candidate "the cat sat on the mat": p₁ = 5/6, p₂ = 3/5 (the cat, on the, the mat), BP = 1. BLEU-2 = √(0.833 × 0.6) = 0.71.</p>`}
+];
+const rc=document.getElementById("rc");
+rc.innerHTML=R.map(r=>`<article class="rc" id="${r.id}"><header><h3>${r.t}</h3><span><span class="pri${r.p=="A"?" p1":""}">Priority ${r.p}</span> <button class="btn tm" type="button" data-id="${r.id}">Test me</button></span></header><div class="body">
+<h4>When you see</h4><p>${r.w}</p>
+<div class="hid"><h4>Formula</h4><div class="fx">${r.f}</div>
+<h4>Steps</h4><ol>${r.s.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+<h4>Traps</h4><ul class="traps">${r.x.map(x=>`<li>${x}</li>`).join("")}</ul>
+<div class="ex hid"><h4>Worked example</h4>${r.e}</div></div></article>`).join("");
+const setH=(el,on)=>{el.classList.toggle("hide",on);const b=el.querySelector(".tm");b.textContent=on?"Reveal":"Test me"};
+rc.addEventListener("click",e=>{const b=e.target.closest(".tm");if(!b)return;const el=document.getElementById(b.dataset.id);setH(el,!el.classList.contains("hide"))});
+document.getElementById("hideall").onclick=()=>document.querySelectorAll(".rc").forEach(el=>setH(el,true));
+document.getElementById("showall").onclick=()=>document.querySelectorAll(".rc").forEach(el=>setH(el,false));
+
+const Q=[
+ {id:"t-rag",q:"Explain the RAG retrieval pipeline with a diagram",s:"May-26 Q4a (4 M), Q6b",a:["<b>Offline ingestion:</b> load documents → clean → chunk (size, overlap, structure-aware) → embed each chunk → store vectors + text + metadata in a vector index or DB.","<b>Online query:</b> rewrite or expand the query → embed with the same model → retrieve top-k by cosine (dense), BM25 (sparse) or both fused with RRF (hybrid).","<b>Rerank</b> with a cross-encoder → top-n chunks.","<b>Prompt</b> = grounding rules + best chunk first + question last → LLM → answer with citations.","Diagram: Docs → Chunker → Embedder → Vector DB; Query → Embedder → Retriever → Reranker → LLM → Answer."]},
+ {id:"t-kg",q:"Vector DB or knowledge graph for a legal assistant?",s:"May-26 Q6 (6 M)",a:["<b>Vector DB</b> for statutes and judgments as free text: semantic search over long passages, easy to update.","<b>Knowledge graph</b> for precedents and citations: case → cites → case, statute → amended by → act; exact multi-hop reasoning and explainable paths.","Best answer: <b>hybrid (GraphRAG)</b>: vector search finds passages, the KG checks citations, jurisdiction and whether a precedent is overruled.","<b>Hallucination control:</b> answer only from retrieved text, cite section numbers, refuse when not found, metadata filters (court, year), version the corpus, human review."]},
+ {id:"t-sw",q:"Why semantic web and ontologies matter again with LLMs",s:"May-26 Q1b (3 M)",a:["LLMs are fluent but not reliably factual; ontologies and KGs give curated facts with fixed meaning (URIs, RDF, OWL).","Uses: grounding (KG-RAG / GraphRAG), entity linking, consistency checks on outputs, explainable answers, LLMs helping build ontologies.","Example: a medical chatbot checks drug–drug interactions against a drug ontology (e.g. SNOMED) before it answers."]},
+ {id:"t-tr",q:"Transformer: encoder-only, decoder-only, encoder-decoder",s:"Feb-25, Mar-25 M, 24-25 M, May-26",a:["<b>Encoder-only</b> (BERT): bidirectional, understanding: classification, sentiment, NER, embeddings for retrieval.","<b>Decoder-only</b> (GPT): masked self-attention, generation: chat, completion, code, few-shot tasks.","<b>Encoder-decoder</b> (T5, BART): input sequence → output sequence: translation, summarization, question answering.","<b>Same architecture for MT and summarization:</b> both map a source sequence to a target sequence; only the training pairs change (English→French pairs vs article→summary pairs). Example: T5 with prefixes 'translate:' and 'summarize:'.","<b>Sentiment vs MT:</b> sentiment needs only the encoder plus a classification head on [CLS] with softmax over labels; MT needs the decoder with cross-attention to generate tokens."]},
+ {id:"t-att",q:"Why √dk, why masking, self vs cross attention",s:"Attention questions",a:["Dividing by √dk keeps dot products small so softmax doesn't saturate and gradients don't vanish.","Masking stops a decoder position from seeing future tokens during training.","Self-attention: Q, K, V from the same sequence. Cross-attention: Q from the decoder, K and V from the encoder outputs."]},
+ {id:"t-vg",q:"Vanishing gradients in RNNs and encoder-decoders",s:"AIML regular TP Q6a",a:["Backpropagation through time multiplies many small derivatives, so gradients shrink towards 0 and early words stop influencing learning.","Effect: the RNN forgets long-range context; a single encoder context vector becomes a bottleneck for long sentences.","Fixes: LSTM/GRU gates, attention (decoder looks at every encoder state), residual connections, Transformers."]},
+ {id:"t-ng",q:"N-grams, the zeros problem and fixes",s:"Feb-25 Q1b, 24-25 M Q1b, bank",a:["Markov assumption: the next word depends only on the previous n−1 words (bigram: P(wᵢ | wᵢ₋₁)). This answers the 'only the previous output matters' question.","Unigram P(w), bigram P(w | v), trigram P(w | u v); example with 'I want to eat'.","<b>Zeros:</b> unseen n-grams get probability 0, so the whole sentence becomes 0 and perplexity is infinite.","<b>Fixes:</b> Laplace (add-1), add-k, backoff to shorter n-grams, interpolation λ₁P(uni) + λ₂P(bi) + λ₃P(tri), stupid backoff (0.4 × lower order) for web-scale data.","Perplexity: lower is better; it is the inverse probability normalised by length."]},
+ {id:"t-shot",q:"Zero-shot, few-shot, transfer learning, prompting",s:"Feb-25, 24-25 M",a:["<b>Transfer learning:</b> pre-train on large text, then fine-tune on the task (BERT → sentiment).","<b>Zero-shot:</b> task described in the prompt, no examples. <b>Few-shot:</b> 2 to 5 examples in the prompt (in-context learning, no weight update).","<b>Chain-of-thought:</b> ask for step-by-step reasoning. <b>Generated knowledge:</b> have the model write relevant facts first, then answer."]},
+ {id:"t-hmm",q:"HMM parts, forward vs Viterbi, MEMM",s:"Session 6–7",a:["HMM = states, observations, π, transition matrix A, emission matrix B. Two assumptions: Markov and output independence.","Forward: likelihood P(O), sums paths. Viterbi: best path, max plus backpointers. Both O(N²T).","MEMM: discriminative, can use features such as suffixes and capitals; HMM is generative."]},
+ {id:"t-td",q:"Top-down vs bottom-up parsing",s:"Feb-25, 24-25 M",a:["<b>Top-down:</b> start from S, expand rules towards the words. Never builds trees that can't be S, but wastes time on rules that don't fit the words and loops on left recursion.","<b>Bottom-up:</b> start from the words, combine into constituents up to S. Always consistent with the input, but builds pieces that never become S.","Charts (CKY, Earley) store partial results to avoid repeated work."]},
+ {id:"t-cd",q:"Constituency vs dependency parsing",s:"AIML regular TP Q4a",a:["<b>Structure:</b> phrase tree with non-terminals (NP, VP) vs word-to-word head → dependent arcs with labels.","<b>Methods:</b> CFG/PCFG with CKY or chart parsing vs transition-based (arc-eager, MaltParser) or graph-based (maximum spanning tree).","<b>Applications:</b> grammar checking and phrase extraction vs relation extraction, QA and free word order languages."]},
+ {id:"t-tg",q:"Transition-based vs graph-based dependency parsing",s:"Oct-24, Mar-25 M, SSZG",a:["<b>Transition:</b> greedy stack/buffer actions predicted by a classifier; O(n), fast; errors propagate. Algorithms: arc-standard, arc-eager (MaltParser).","<b>Graph:</b> score every head → dependent edge, find the maximum spanning tree (Chu-Liu-Edmonds, Eisner); global optimum, slower, better on long dependencies."]},
+ {id:"t-pcfg",q:"PCFG: learning rule probabilities and problems",s:"Bank Q7, session 9",a:["Learn from a treebank: P(A → β) = Count(A → β) / Count(A).","Problems: independence assumption (NP expands the same way as subject and object) and no lexical sensitivity (PP attachment depends on the words).","Fixes: parent annotation (splitting non-terminals), lexicalized PCFGs with head words."]},
+ {id:"t-wsd",q:"WSD approaches: knowledge-based, supervised, unsupervised",s:"Feb-25, Mar-25 M, 24-25 M",a:["<b>Knowledge-based:</b> dictionaries and WordNet, e.g. Lesk gloss overlap; no training data, weaker accuracy.","<b>Supervised:</b> sense-tagged corpora (SemCor) with features such as nearby words and POS; Naive Bayes, SVM, or nearest sense vector with BERT embeddings. Accurate but needs labelled data.","<b>Unsupervised / sense induction:</b> cluster contexts; each cluster is a sense. No labels, but clusters need naming.","Tasks: lexical sample (a few target words) vs all-words. Applications: MT, search, QA."]},
+ {id:"t-sense",q:"Kinds of senses: (car, vehicle), apple, bank",s:"Feb-25 Q4b (5 M)",a:["<b>car / vehicle:</b> hyponym / hypernym (IS-A); car / wheel is meronymy (part-of).","<b>apple:</b> polysemy across fruit and the company (metonymy).","<b>bank:</b> homonymy: financial institution vs river side, unrelated meanings.","Also synonymy (big/large) and antonymy (hot/cold). WordNet stores these as synset relations."]},
+ {id:"t-ol",q:"Ontology learning from text",s:"Feb-25, Mar-25 M, 24-25 M",a:["Semi-automatic building of ontologies from text instead of by hand; needed because manual building is slow and knowledge changes fast.","Layer cake: terms → synonyms → concepts → taxonomy → relations → rules and axioms.","Approaches: linguistic (POS patterns, Hearst patterns such as 'X such as Y'), statistical (co-occurrence, clustering), machine learning and LLM-based extraction, then expert validation."]},
+ {id:"t-srch",q:"Ontology and KG for a search application",s:"AIML regular TP Q5b",a:["Model the domain as an ontology (classes, relations).","Populate a KG by extracting entities and links from data.","Semantic search: match concepts and relations, not just keywords.","Disambiguate queries using context ('jaguar speed' near car entities)."]},
+ {id:"t-sum",q:"Summarization types and stages",s:"Session 15",a:["Extractive (copy sentences) vs abstractive (generate new text); single vs multi-document; generic vs query-focused.","Stages: content selection (TF-IDF, graph centrality, supervised), information ordering (chronological, coherence), sentence realization (fix pronouns, shorten).","Evaluation: ROUGE (recall-oriented), human judgement."]},
+ {id:"t-met",q:"Metrics by application",s:"SSZG Q5a, slides session 1",a:["MT: BLEU (precision of n-grams + brevity penalty).","Summarization: ROUGE-1, ROUGE-2, ROUGE-L.","POS tagging: accuracy per token. Parsing: labelled / unlabelled attachment score (dependency), PARSEVAL precision and recall (constituency).","Language model: perplexity. Retrieval: hit rate@k, precision@k, recall@k. Classification: precision, recall, F1."]},
+ {id:"t-app",q:"NLP in other domains: summarization, MT, QA",s:"Feb-25 Q3a",a:["Healthcare: summarize clinical notes, QA over guidelines.","Law: summarize judgments, retrieve precedents.","Finance: summarize reports, translate filings, chatbot QA.","Education and e-governance: translate content into regional languages."]}
+];
+document.getElementById("qa").innerHTML=Q.map(x=>`<article id="${x.id}"><h3>${x.q}</h3><ul>${x.a.map(a=>`<li>${a}</li>`).join("")}</ul><div class="src">Asked in: ${x.s}</div></article>`).join("");
+
+const M=[
+ {m:"5 M",q:`<b>Q1.</b> Training corpus: "I like tea", "I like coffee", "you like tea". (a) Using bigrams with add-1 smoothing, compute P("you like coffee") including &lt;s&gt; and &lt;/s&gt;. [3] (b) What would the unsmoothed probability be, and why do zeros hurt an n-gram model? [2]`,
+  a:`V = 6 (i, like, tea, coffee, you, &lt;/s&gt;). P(you|&lt;s&gt;) = (1+1)/(3+6) = 2/9; P(like|you) = 2/7; P(coffee|like) = 2/9; P(&lt;/s&gt;|coffee) = 2/7. Product = 16/3969 = <b>0.00403</b>. (b) MLE = 1/3 × 1 × 1/3 × 1 = 0.111 here (no zero), but any unseen bigram would give 0 for the whole sentence and infinite perplexity; smoothing, backoff and interpolation fix this.`},
+ {m:"5 M",q:`<b>Q2.</b> HMM tagger, tags N and V. π: N 0.6, V 0.4. Transitions: N→N 0.3, N→V 0.7, V→N 0.6, V→V 0.4. Emissions: fish N 0.7, V 0.3; swim N 0.2, V 0.8. (a) Viterbi tags for "fish swim". [3] (b) Forward probability of "fish swim". [2]`,
+  a:`(a) t1: N 0.42, V 0.12. t2: N = max(0.42×0.3×0.2 = 0.0252, 0.12×0.6×0.2 = 0.0144) = 0.0252 ← N; V = max(0.42×0.7×0.8 = <b>0.2352</b>, 0.12×0.4×0.8 = 0.0384) ← N. Answer <b>fish/N swim/V</b>. (b) α₂(N) = (0.42×0.3 + 0.12×0.6)×0.2 = 0.0396; α₂(V) = (0.42×0.7 + 0.12×0.4)×0.8 = 0.2736; total <b>0.3132</b>.`},
+ {m:"6 M",q:`<b>Q3.</b> PCFG: S → NP VP 1.0; NP → N 0.6 | NP PP 0.4; VP → V NP 0.7 | VP PP 0.3; PP → P NP 1.0; N → kids 0.3 | pizza 0.4 | forks 0.3; V → eat 1.0; P → with 1.0. For "kids eat pizza with forks": (a) draw both parse trees [2] (b) compute both probabilities [3] (c) which does the PCFG prefer, and is that the right reading? [1]`,
+  a:`VP attachment (forks used for eating): 1 × 0.6×0.3 × 0.3 × 0.7 × 1 × 0.6×0.4 × 1 × 1 × 0.6×0.3 = <b>0.001633</b>. NP attachment (pizza that has forks): 1 × 0.6×0.3 × 0.7 × 1 × 0.4 × 0.6×0.4 × 1 × 1 × 0.6×0.3 = <b>0.002177</b>. The PCFG prefers NP attachment, which is the wrong reading: PCFGs ignore the words when attaching PPs, which is why lexicalized PCFGs exist.`},
+ {m:"6 M",q:`<b>Q4.</b> "The chef cooked a meal". (a) Draw the dependency tree with labels. [2] (b) Show the full arc-eager transition sequence in a table (step, transition, stack, buffer, arc). [4]`,
+  a:`Tree: ROOT → cooked; cooked → chef (nsubj); chef → The (det); cooked → meal (dobj); meal → a (det). Transitions: SHIFT (The) · LEFT-ARC det (chef→The) · SHIFT (chef) · LEFT-ARC nsubj (cooked→chef) · RIGHT-ARC root (ROOT→cooked, stack ROOT cooked) · SHIFT (a) · LEFT-ARC det (meal→a) · RIGHT-ARC dobj (cooked→meal) · REDUCE · REDUCE → stack ROOT, buffer empty.`},
+ {m:"6 M",q:`<b>Q5.</b> (a) "She filled the pitcher with cold water and poured it into the glasses." Senses of pitcher: S1 "the player who throws the ball to the batter in baseball"; S2 "an open vessel with a handle and a spout for pouring water or milk". Apply Simplified Lesk. [3] (b) A RAG system fuses two retrievers with RRF (k = 60). Dense ranks: C1 = 1, C2 = 2, C3 = 3. BM25 ranks: C3 = 1, C4 = 2, C2 = 3. Compute the RRF scores and the top-2, and say why RRF uses ranks instead of scores. [3]`,
+  a:`(a) Context {filled, cold, water, poured, glasses}. S1 {player, throws, ball, batter, baseball} → 0. S2 {open, vessel, handle, spout, pouring, water, milk} → water = 1 (2 if you stem poured/pouring; say so). <b>S2, the vessel.</b> (b) C1 = 1/61 = 0.0164; C2 = 1/62 + 1/63 = 0.0320; C3 = 1/63 + 1/61 = <b>0.0323</b>; C4 = 1/62 = 0.0161. Top-2: <b>C3, C2</b>. Cosine (0–1) and BM25 (0–30+) are on different scales, so ranks are combined instead.`},
+ {m:"6 M",q:`<b>Q6.</b> (a) Tokens "Go Home", X: Go [1,0], Home [1,1]. Wq = [[1,0],[1,1]], Wk = [[0,1],[1,0]], Wv = [[1,2],[2,0]]. Compute masked scaled self-attention outputs (e^0.71 = 2.03, e^2.12 = 8.33, two decimals). [4] (b) The contextual embedding of "bat" is [1,2,2]. Sense vectors: animal [2,1,2], sports [−1,2,0]. Which sense? [2]`,
+  a:`(a) Q: Go [1,0], Home [2,1]. K: Go [0,1], Home [1,1]. V: Go [1,2], Home [3,2]. QKᵀ = [[0,1],[1,3]] → ÷1.41 = [[0,0.71],[0.71,2.12]] → mask [[0,−∞],[0.71,2.12]] → softmax [[1,0],[0.20,0.80]]. Output: Go <b>[1.00, 2.00]</b>; Home 0.20·[1,2] + 0.80·[3,2] = <b>[2.60, 2.00]</b>. (b) cos(animal) = 8/(3×3) = <b>0.889</b>; cos(sports) = 3/(3×2.236) = 0.447. Animal sense.`},
+ {m:"6 M",q:`<b>Q7.</b> Documents in order: d1 "Rain fell on the city." d2 "The city flooded after the rain." d3 "Schools in the city closed." d4 "Rain is expected again tomorrow." Stop words and punctuation: {the, on, in, is, after, again, and, '.'}. (a) Preprocess. [1] (b) Saliency with TF × N/DF, normalised by length. [2.5] (c) Top-2 in reverse chronological order. [1] (d) ROUGE-1 P, R, F1 against "Rain flooded the city and closed schools". [1.5]`,
+  a:`(a) d1 rain fell city · d2 city flooded rain · d3 schools city closed · d4 rain expected tomorrow. (b) N = 4; DF rain 3, city 3, others 1. d1 = (4/3 + 4 + 4/3)/3 = 2.22; d2 = 2.22; d3 = (4 + 4/3 + 4)/3 = <b>3.11</b>; d4 = <b>3.11</b>. (c) d4 then d3. (d) Reference: rain flooded city closed schools (5). System: rain expected tomorrow schools city closed (6). Overlap 4 (rain, city, closed, schools). P = 4/6 = 0.67, R = 4/5 = 0.80, F1 = <b>0.73</b>.`}
+];
+const MP=[
+{n:"Paper 2",f:"Classic shape: ice cream, CKY, arc-standard, context vector",qs:[
+ {m:"5 M",q:`<b>Q1.</b> (a) A feed-forward network has layers of 5 → 6 → 4 → 3 units. How many weights (excluding biases), how many biases, and how many parameters in total? [2] (b) Corpus: "I am Sam", "Sam I am", "I do not like green eggs". Using an unsmoothed bigram model with &lt;s&gt; and &lt;/s&gt;, compute P("I am Sam") and its perplexity (N = 4 predicted tokens). [3]`,
+  a:`(a) 5×6 + 6×4 + 4×3 = 30 + 24 + 12 = <b>66 weights</b>; biases 6 + 4 + 3 = <b>13</b>; total <b>79</b>. (b) P(I|&lt;s&gt;) = 2/3, P(am|I) = 2/3, P(Sam|am) = 1/2, P(&lt;/s&gt;|Sam) = 1/2. P = <b>1/9 = 0.111</b>. Perplexity = 0.111^(−1/4) = <b>1.73</b>.`},
+ {m:"5 M",q:`<b>Q2.</b> Use the ice-cream HMM from your papers (π: H 0.8, C 0.2; H→H 0.6, H→C 0.4, C→H 0.5, C→C 0.5; P(1|H) 0.2, P(2|H) 0.4, P(3|H) 0.4; P(1|C) 0.5, P(2|C) 0.4, P(3|C) 0.1). (a) Viterbi: hidden weather for observations (2, 3, 1). [3] (b) Forward: probability of observing (3, 1). [2]`,
+  a:`(a) t1: H 0.8×0.4 = 0.32, C 0.2×0.4 = 0.08. t2 (3): H = max(0.32×0.6×0.4 = 0.0768, 0.08×0.5×0.4 = 0.016) = 0.0768 ← H; C = max(0.32×0.4×0.1 = 0.0128, 0.08×0.5×0.1 = 0.004) = 0.0128 ← H. t3 (1): H = max(0.0768×0.6×0.2 = 0.009216, 0.0128×0.5×0.2 = 0.00128) ← H; C = max(0.0768×0.4×0.5 = <b>0.01536</b>, 0.0128×0.5×0.5 = 0.0032) ← H. Best end C ← H ← H: <b>H H C</b>. (b) α₁: H 0.32, C 0.02. α₂(H) = (0.32×0.6 + 0.02×0.5)×0.2 = 0.0404; α₂(C) = (0.32×0.4 + 0.02×0.5)×0.5 = 0.069. P = <b>0.1094</b>.`},
+ {m:"6 M",q:`<b>Q3.</b> Grammar: S → NP VP; VP → V NP | V NP PP; NP → Det N | Pro; PP → P NP; Pro → she; V → eats; Det → a; N → fish; P → with. (a) Convert the grammar to CNF. [2] (b) Fill the CKY table for "she eats a fish". [3] (c) Draw the tree. [1]`,
+  a:`(a) VP → V NP PP becomes VP → V X1, X1 → NP PP. The unit rule NP → Pro with Pro → she becomes NP → she. The rest is already CNF. (b) Diagonal: [1] NP (she), [2] V, [3] Det, [4] N. Span 2: [3,4] NP (Det N); [1,2], [2,3] empty. Span 3: [2,4] VP (V + NP[3,4]); [1,3] empty. Span 4: [1,4] <b>S</b> (NP[1,1] + VP[2,4]). (c) S → NP(she) VP(V eats, NP(Det a, N fish)).`},
+ {m:"6 M",q:`<b>Q4.</b> Sentence "John saw Mary". Edge scores: ROOT→saw 10, ROOT→John 4, ROOT→Mary 3, saw→John 9, saw→Mary 8, John→Mary 2, Mary→John 3, John→saw 1, Mary→saw 2. (a) Find the maximum spanning dependency tree and its score. [2] (b) Show the arc-standard transitions (stack, buffer, arc) that build it. [3] (c) Name one advantage of each approach. [1]`,
+  a:`(a) Each word picks its best head without making a cycle: saw ← ROOT (10), John ← saw (9), Mary ← saw (8). Score <b>27</b>. (b) [ROOT] | John saw Mary → SHIFT [ROOT John] → SHIFT [ROOT John saw] → LEFT-ARC saw→John [ROOT saw] → SHIFT [ROOT saw Mary] → RIGHT-ARC saw→Mary [ROOT saw] → RIGHT-ARC ROOT→saw [ROOT]. Done. (c) Graph-based finds the global best tree; transition-based is linear-time and fast.`},
+ {m:"6 M",q:`<b>Q5.</b> (a) Compare knowledge-based and supervised WSD: data needed, method, accuracy, one example each. [3] (b) Facts: Tiger is a subclass of Cat; Cat is a subclass of Mammal; Mammal is a subclass of Animal; Sheru is a Tiger; Animal eats Food; Sheru livesIn Bandipur. Write the RDF triples, count the entities, and list the facts that can be inferred. [3]`,
+  a:`(a) Knowledge-based: needs a dictionary or WordNet, uses gloss overlap (Lesk) or WordNet relations, lower accuracy, no training data; e.g. Lesk on "bank". Supervised: needs a sense-tagged corpus (SemCor), trains a classifier (Naive Bayes, or nearest BERT sense vector), most accurate, costly labels. (b) Triples: (Tiger subClassOf Cat), (Cat subClassOf Mammal), (Mammal subClassOf Animal), (Sheru type Tiger), (Animal eats Food), (Sheru livesIn Bandipur): <b>6 triples, 7 entities</b>. Inferred: Tiger subClassOf Mammal and Animal; Cat subClassOf Animal; Sheru type Cat, Mammal, Animal; Sheru eats Food (inherited).`},
+ {m:"6 M",q:`<b>Q6.</b> (a) Decoder state q = [2, 1]; encoder states h1 = [1, 1], h2 = [0, 1], h3 = [1, 0]. Compute dot-product scores, softmax weights and the context vector (e¹ = 2.72, e² = 7.39, e³ = 20.09). [4] (b) Which transformer shape would you use for (i) spam detection, (ii) story writing, (iii) Hindi–English translation? Why? [2]`,
+  a:`(a) Scores [3, 1, 2]. Sum of e = 20.09 + 2.72 + 7.39 = 30.20. Weights [0.67, 0.09, 0.24]. Context = 0.67·[1,1] + 0.09·[0,1] + 0.24·[1,0] = <b>[0.91, 0.76]</b>. (b) (i) encoder-only (BERT + classifier: understanding); (ii) decoder-only (GPT: generates left to right); (iii) encoder-decoder (T5 / mBART: sequence in, sequence out).`},
+ {m:"6 M",q:`<b>Q7.</b> d1 "The market opened early." d2 "Farmers brought fresh mangoes to the market." d3 "Mangoes sold out by noon." d4 "Prices of mangoes rose sharply." d5 "The market closed early." Stop words: {the, to, of, by, out, at, and}. (a) Preprocess. [1] (b) Saliency with TF × N/DF, normalised by length. [2.5] (c) Top-2, reverse chronological. [1] (d) ROUGE-1 P, R, F1 against "Fresh mangoes sold out at the market and prices rose". [1.5]`,
+  a:`(a) market opened early · farmers brought fresh mangoes market · mangoes sold noon · prices mangoes rose sharply · market closed early. (b) N = 5; DF market 3, mangoes 3, early 2, rest 1. d1 = (5/3 + 5 + 5/2)/3 = 3.06; d2 = 18.33/5 = 3.67; d3 = (5/3 + 5 + 5)/3 = <b>3.89</b>; d4 = (5 + 5/3 + 5 + 5)/4 = <b>4.17</b>; d5 = 3.06. (c) d4 then d3. (d) Reference: fresh mangoes sold market prices rose (6). System: prices mangoes rose sharply mangoes sold noon (7). Overlap 4 (prices, mangoes, rose, sold). P = 4/7 = 0.57, R = 4/6 = 0.67, F1 = <b>0.62</b>.`}]},
+{n:"Paper 3",f:"Three-tag Viterbi, top-down with two backtracks, BM25",qs:[
+ {m:"5 M",q:`<b>Q1.</b> Corpus: "the cat sat", "the dog sat", "a cat ran". (a) With add-1 smoothing, compute P("the cat ran") including &lt;s&gt; and &lt;/s&gt;. [3] (b) Compute the unsmoothed P("the dog ran") and explain the result. [2]`,
+  a:`(a) V = 7 (the, cat, sat, dog, a, ran, &lt;/s&gt;). P(the|&lt;s&gt;) = (2+1)/(3+7) = 0.3; P(cat|the) = (1+1)/(2+7) = 2/9; P(ran|cat) = (1+1)/(2+7) = 2/9; P(&lt;/s&gt;|ran) = (1+1)/(1+7) = 0.25. P = <b>0.0037</b>. (b) 2/3 × 1/2 × 0/1 = <b>0</b>: "dog ran" never occurs, so one unseen bigram makes the whole sentence impossible. That is the zeros problem smoothing fixes.`},
+ {m:"5 M",q:`<b>Q2.</b> Tags D, N, V. π: D 0.6, N 0.3, V 0.1. Transitions (row = from): D→D 0.05, D→N 0.9, D→V 0.05; N→D 0.1, N→N 0.3, N→V 0.6; V→D 0.5, V→N 0.3, V→V 0.2. Emissions: the: D 0.7; can: N 0.4, V 0.5; rusts: N 0.1, V 0.6 (others 0). Find the best tags for "the can rusts". [5]`,
+  a:`t1: D = 0.6×0.7 = 0.42; N, V = 0. t2 (can): N = 0.42×0.9×0.4 = 0.1512 ← D; V = 0.42×0.05×0.5 = 0.0105 ← D. t3 (rusts): N = max(0.1512×0.3×0.1 = 0.004536, 0.0105×0.3×0.1) ← N; V = max(0.1512×0.6×0.6 = <b>0.054432</b>, 0.0105×0.2×0.6 = 0.00126) ← N. Best V ← N ← D: <b>the/D can/N rusts/V</b>, probability 0.0544.`},
+ {m:"6 M",q:`<b>Q3.</b> Grammar in this order: S → NP VP; NP → N | Det N | Det Adj N; VP → V NP. Lexicon: the/Det, old/Adj, man/N, walked/V, dog/N. Using depth-first top-down parsing, show the state and backup table until "The old man" is parsed, one comment per step. [6]`,
+  a:`1The 2old 3man 4walked … 1: ((S)1). 2: ((NP VP)1). 3: ((N VP)1), backup ((Det N VP)1), ((Det Adj N VP)1). 4: 'The' is not N, pop → ((Det N VP)1), backup ((Det Adj N VP)1). 5: ((N VP)2), 'The' is Det. 6: 'old' is not N, pop → ((Det Adj N VP)1), backup empty. 7: ((Adj N VP)2), 'The' is Det. 8: ((N VP)3), 'old' is Adj. 9: ((VP)4), 'man' is N: <b>"The old man" parsed as NP</b>.`},
+ {m:"6 M",q:`<b>Q4.</b> "She reads old books". (a) Draw the labelled dependency tree. [2] (b) Give the full arc-eager sequence (step, transition, stack, buffer, arc). [4]`,
+  a:`(a) ROOT → reads; reads → She (nsubj); reads → books (dobj); books → old (amod). (b) [ROOT] | She reads old books → SHIFT [ROOT She] → LEFT-ARC nsubj reads→She [ROOT] → RIGHT-ARC root ROOT→reads [ROOT reads] | old books → SHIFT [ROOT reads old] | books → LEFT-ARC amod books→old [ROOT reads] → RIGHT-ARC dobj reads→books [ROOT reads books] | empty → REDUCE → REDUCE [ROOT].`},
+ {m:"6 M",q:`<b>Q5.</b> (a) "He caught a huge bass while fishing in the lake." Senses: S1 "a type of fish found in rivers and lakes"; S2 "the lowest part in music; a low-frequency sound". Apply Simplified Lesk; say how your stemming assumption changes the result. [3] (b) Design a small hospital ontology: at least 6 classes, 3 properties with domain and range, and 2 axioms, as triples. [3]`,
+  a:`(a) Context {caught, huge, fishing, lake}. S1 {type, fish, found, rivers, lakes}; S2 {lowest, part, music, low, frequency, sound}. Without stemming both overlaps are 0, so fall back to the most frequent sense. With stemming (fishing→fish, lake→lakes) S1 = 2, S2 = 0: <b>S1, the fish</b>. State the assumption. (b) Classes: Person, Doctor ⊑ Person, Nurse ⊑ Person, Patient ⊑ Person, Ward, Disease, Medicine. Properties: treats (Doctor → Patient), admittedTo (Patient → Ward), prescribes (Doctor → Medicine). Axioms: Doctor disjointWith Nurse; treatedBy inverseOf treats; a Patient admittedTo max 1 Ward.`},
+ {m:"6 M",q:`<b>Q6.</b> (a) v(Delhi) = [0.6, 0.8, 0.2], v(India) = [0.5, 0.2, 0.7], v(Japan) = [0.3, 0.3, 0.9]. Compute v(Delhi) − v(India) + v(Japan) and its cosine with v(Tokyo) = [0.45, 0.85, 0.35] and v(Sushi) = [0.9, 0.1, 0.2]. What does the result show? [3] (b) Tokens A = [1, 0], B = [1, 1]; Wq = I, Wk = [[1,1],[0,1]], Wv = [[2,0],[1,3]]. Compute unmasked scaled self-attention (e^0.71 = 2.03, e^1.41 = 4.11, e^2.12 = 8.33). [3]`,
+  a:`(a) r = [0.4, 0.9, 0.4]. Tokyo: 1.085 / (1.063 × 1.023) = <b>0.997</b>; Sushi: 0.53 / (1.063 × 0.927) = 0.538. The vector lands on Tokyo: "capital of" is a direction in the embedding space. (b) Q = X; K: A [1,1], B [1,2]; V: A [2,0], B [3,3]. QKᵀ = [[1,1],[2,3]] → ÷1.41 = [[0.71,0.71],[1.41,2.12]]. Softmax: A [0.50, 0.50]; B 4.11/(4.11+8.33) = [0.33, 0.67]. Output: A 0.5·[2,0] + 0.5·[3,3] = <b>[2.50, 1.50]</b>; B 0.33·[2,0] + 0.67·[3,3] = <b>[2.67, 2.01]</b>.`},
+ {m:"6 M",q:`<b>Q7.</b> (a) Query "retrieval passages". D1 "rag uses retrieval and generation", D2 "retrieval finds passages retrieval ranks passages", D3 "generation writes answers". Using BM25 as in the slides, idf = log₁₀(N/df), k = 1.2, b = 0.75, rank the documents (log₁₀ 1.5 = 0.176, log₁₀ 3 = 0.477). [3] (b) Compare sparse, dense and hybrid retrieval, and say when hybrid helps. [3]`,
+  a:`(a) avgdl = 14/3 = 4.67. df retrieval = 2 (idf 0.176), passages = 1 (idf 0.477). D1 (|D| = 5): retrieval tf 1 → 0.176 × 1/(1 + 1.2(0.25 + 0.75×5/4.67)) = 0.078. D2 (|D| = 6): retrieval tf 2 → 0.102; passages tf 2 → 0.276; total 0.378. D3 = 0. Rank <b>D2 &gt; D1 &gt; D3</b>. (b) Sparse matches exact words (good for names and codes, misses synonyms); dense matches meaning (finds paraphrases, can miss exact IDs); hybrid fuses both rank lists with RRF, which helps when queries mix exact terms and paraphrased intent.`}]},
+{n:"Paper 4",f:"Forward + Viterbi + Bayes, PP attachment, masked attention",qs:[
+ {m:"5 M",q:`<b>Q1.</b> (a) P(tri) = 0.4, P(bi) = 0.2, P(uni) = 0.1, λ₃ = 0.5, λ₂ = 0.3, λ₁ = 0.2. Compute the interpolated probability, and say how it differs from backoff. [2] (b) A network 10 → 8 → 8 → 2. Count the weights. If both hidden layers are widened to 16, how many weights now? What does this show? [3]`,
+  a:`(a) 0.5×0.4 + 0.3×0.2 + 0.2×0.1 = <b>0.28</b>. Interpolation always mixes all orders; backoff uses a lower order only when the higher count is zero. (b) 80 + 64 + 16 = <b>160</b>. Widened: 160 + 256 + 32 = <b>448</b> (2.8×). Doubling width roughly quadruples the hidden-to-hidden weights: parameters grow with the product of neighbouring layer sizes.`},
+ {m:"5 M",q:`<b>Q2.</b> Weather R(ainy), S(unny); activities walk, shop, clean. π: R 0.4, S 0.6. R→R 0.7, R→S 0.3, S→R 0.2, S→S 0.8. Emissions R: walk 0.1, shop 0.4, clean 0.5; S: walk 0.6, shop 0.3, clean 0.1. (a) Forward: P(walk, shop, clean). [2] (b) Viterbi: best weather sequence. [2] (c) Day 1 only, observed "clean": P(R | clean). [1]`,
+  a:`(a) α₁: R 0.04, S 0.36. α₂: R (0.04×0.7 + 0.36×0.2)×0.4 = 0.04; S (0.04×0.3 + 0.36×0.8)×0.3 = 0.09. α₃: R (0.028 + 0.018)×0.5 = 0.023; S (0.012 + 0.072)×0.1 = 0.0084. P = <b>0.0314</b>. (b) t2: R 0.0288 ← S, S 0.0864 ← S. t3: R max(0.0288×0.7×0.5 = 0.01008, 0.0864×0.2×0.5 = 0.00864) ← R; S 0.006912 ← S. Best R: <b>S R R</b>, 0.01008. (c) 0.4×0.5 / (0.4×0.5 + 0.6×0.1) = 0.2/0.26 = <b>0.769</b>.`},
+ {m:"6 M",q:`<b>Q3.</b> PCFG: S → NP VP 1.0; NP → Pro 0.3 | Det N 0.5 | NP PP 0.2; VP → V NP 0.6 | VP PP 0.4; PP → P NP 1.0; Pro → I 1.0; Det → the 0.6 | a 0.4; N → girl 0.5 | book 0.3 | park 0.2; V → saw 1.0; P → in 1.0. For "I saw the girl in the park": (a) draw both trees [2] (b) compute both probabilities [3] (c) which is preferred and what does it mean? [1]`,
+  a:`Shared part: 1.0 × 0.3 × 1.0 × 1.0 × (0.5×0.6×0.5) × 1.0 × 1.0 × (0.5×0.6×0.2) = 0.0027. VP attachment adds VP → VP PP 0.4 × VP → V NP 0.6: <b>0.000648</b>. NP attachment adds VP → V NP 0.6 × NP → NP PP 0.2: <b>0.000324</b>. Preferred: VP attachment, meaning I was in the park when I saw her.`},
+ {m:"6 M",q:`<b>Q4.</b> (a) Draw the constituency tree and the dependency tree for "The tired student slept early". [3] (b) Compare transition-based and graph-based dependency parsing: idea, search, speed, algorithms. [3]`,
+  a:`(a) Constituency: S → NP(Det The, Adj tired, N student) VP(V slept, AdvP(Adv early)). Dependency: ROOT → slept; slept → student (nsubj); student → The (det); student → tired (amod); slept → early (advmod). (b) Transition: stack and buffer, a classifier picks actions greedily, O(n), errors propagate; arc-standard, arc-eager (MaltParser). Graph: score every edge, take the maximum spanning tree, global optimum, slower; Chu-Liu-Edmonds, Eisner.`},
+ {m:"6 M",q:`<b>Q5.</b> (a) Name the sense relation in each pair and give one more example of each: mouse (animal) / mouse (device); rose / flower; wheel / car; bass (fish) / bass (sound). [3] (b) Ontology: Instrument → {String → {Guitar, Violin}, Wind → {Flute}}. Compute path similarity 1/(1 + distance) for Guitar–Violin and Guitar–Flute, and their lowest common ancestors. [3]`,
+  a:`(a) mouse/mouse: polysemy (related by shape and metaphor); rose/flower: hyponym/hypernym (IS-A); wheel/car: meronymy (part-of); bass/bass: homonymy (unrelated meanings). (b) Guitar–Violin: distance 2, similarity <b>0.333</b>, LCA String. Guitar–Flute: distance 4, similarity <b>0.2</b>, LCA Instrument. Guitar is closer to Violin.`},
+ {m:"6 M",q:`<b>Q6.</b> (a) "Good Morning": X Good = [1, 0], Morning = [0, 1]; Wq = I, Wk = [[2,0],[0,1]], Wv = [[1,1],[0,2]]. Compute masked scaled self-attention (e^0.71 = 2.03). [4] (b) Target embedding [3, 1, 2]; senses S1 [1, 0, 1], S2 [0, 2, 1], S3 [2, 1, 2]. Which sense? [2]`,
+  a:`(a) Q = X; K = [[2,0],[0,1]]; V = [[1,1],[0,2]]. QKᵀ = [[2,0],[0,1]] → ÷1.41 = [[1.41, 0],[0, 0.71]] → mask [[1.41, −∞],[0, 0.71]] → softmax [[1, 0],[0.33, 0.67]]. Output: Good <b>[1.00, 1.00]</b>; Morning 0.33·[1,1] + 0.67·[0,2] = <b>[0.33, 1.67]</b>. (b) |t| = √14 = 3.742. S1 5/(3.742×1.414) = 0.945; S2 4/(3.742×2.236) = 0.478; S3 11/(3.742×3) = <b>0.980</b>. S3.`},
+ {m:"6 M",q:`<b>Q7.</b> d1 "Ravi started a small bakery." d2 "The bakery sells fresh bread daily." d3 "Customers love the fresh bread." d4 "Ravi plans a second bakery in Pune soon." Stop words {a, the, soon, that}. (a) Preprocess [1] (b) saliency TF × N/DF normalised [2.5] (c) top-2, reverse chronological [1] (d) ROUGE-1 against "Ravi runs a bakery that sells fresh bread" [1.5].`,
+  a:`(a) ravi started small bakery · bakery sells fresh bread daily · customers love fresh bread · ravi plans second bakery in pune. (b) N = 4; DF bakery 3, ravi 2, fresh 2, bread 2, rest 1. d1 = (2 + 4 + 4 + 1.33)/4 = 2.83; d2 = 13.33/5 = 2.67; d3 = (4 + 4 + 2 + 2)/4 = <b>3.00</b>; d4 = (2 + 4 + 4 + 1.33 + 4 + 4)/6 = <b>3.22</b>. (c) d4 then d3. (d) Reference: ravi runs bakery sells fresh bread (6). System 10 words. Overlap 4 (ravi, bakery, fresh, bread). P = 0.40, R = 0.67, F1 = <b>0.50</b>.`}]},
+{n:"Paper 5",f:"Shaped like the May 2026 paper: 6 questions, heavy on RAG",qs:[
+ {m:"8 M",q:`<b>Q1.</b> (a) v(pilot) = [0.9, 0.2, 0.4], v(flight) = [0.8, 0.3, 0.5], v(disease) = [0.3, 0.8, 0.6], v(nurse) = [0.35, 0.75, 0.7]. (i) Compute v(pilot) − v(flight) + v(disease). [1] (ii) Its cosine with v(nurse). [2] (iii) Interpret. [2] (b) How can ontologies and knowledge graphs make LLM answers more reliable? Give one example. [3]`,
+  a:`(i) [0.4, 0.7, 0.5]. (ii) dot 1.015; |r| = 0.949; |nurse| = 1.084; cos = <b>0.987</b>. (iii) Very similar: "pilot is to flight" as "? is to disease" lands near a care-giver; the relation is a direction. (b) KGs give curated facts with fixed meaning; ground answers (GraphRAG), check outputs, link entities, explain via paths. Example: a pharmacy bot checks drug interactions in a drug ontology before replying.`},
+ {m:"6 M",q:`<b>Q2.</b> Senses of "court": S1 "a place where legal cases are heard by a judge"; S2 "an area marked out for games such as tennis or basketball"; S3 "the family and officials of a king or queen". Sentence: "The judge adjourned the case and the court will hear the lawyers next week." (a) Context words [1] (b) signatures [2] (c) overlaps [2] (d) sense and assumptions [1].`,
+  a:`(a) {judge, adjourned, case, will, hear, lawyers, next, week} (stop words and 'court' removed). (b) S1 {place, legal, cases, heard, judge}; S2 {area, marked, games, tennis, basketball}; S3 {family, officials, king, queen}. (c) No stemming: S1 = 1 (judge), S2 = 0, S3 = 0. With stemming: S1 = 3 (judge, case, hear). (d) <b>S1, the law court</b>, either way.`},
+ {m:"8 M",q:`<b>Q3.</b> (a) Explain with an example how BERT, GPT and T5 differ in architecture and in the tasks they suit. [5] (b) How would you use a transformer for extractive and for abstractive summarization? [3]`,
+  a:`(a) BERT: encoder-only, bidirectional, masked-word pre-training; classification, NER, retrieval embeddings. GPT: decoder-only, masked self-attention, next-word pre-training; generation, chat, few-shot. T5: encoder-decoder, text-to-text; translation, summarization, QA ("summarize: …"). (b) Extractive: encoder (BERT) scores each sentence, take the top ones. Abstractive: encoder-decoder (BART/T5) reads the article and generates a new summary token by token.`},
+ {m:"7 M",q:`<b>Q4.</b> (a) A 1,000-word policy is chunked with size 200 and stride 150. Find the overlap and the number of chunks. With a 4,096-token window, 500 tokens of instructions, 600 of history and 800 reserved for the answer, how many 300-token chunks fit? [4] (b) Corpus: "Ram reads books", "Sita reads novels", "Ram writes books". With add-1 smoothing, P("Sita writes books")? [3]`,
+  a:`(a) Overlap = 200 − 150 = <b>50</b>. Chunks start at 0, 150, …, 900: ⌈(1000 − 200)/150⌉ + 1 = <b>7</b>. Budget 4,096 − 500 − 600 − 800 = 2,196 → ⌊2,196/300⌋ = <b>7 chunks</b>. (b) V = 7 (ram, reads, books, sita, novels, writes, &lt;/s&gt;). P(sita|&lt;s&gt;) = 2/10; P(writes|sita) = 1/8; P(books|writes) = 2/8; P(&lt;/s&gt;|books) = 3/9. P = <b>0.00208</b>.`},
+ {m:"5 M",q:`<b>Q5.</b> PCFG: S → NP VP 1.0; NP → Det N 0.7 | N 0.3; VP → V NP 0.9 | V 0.1; Det → the 1.0; N → doctor 0.4 | patients 0.3 | nurse 0.3; V → treats 0.6 | helps 0.4. For "the doctor treats patients": (a) tree [1] (b) rules used [1] (c) probability [2] (d) recompute if NP → Det N = 0.5 and NP → N = 0.5. [1]`,
+  a:`(a) S → NP(Det the, N doctor) VP(V treats, NP(N patients)). (b) S → NP VP; NP → Det N; Det → the; N → doctor; VP → V NP; V → treats; NP → N; N → patients. (c) 1 × 0.7 × 1 × 0.4 × 0.9 × 0.6 × 0.3 × 0.3 = <b>0.01361</b>. (d) 1 × 0.5 × 0.4 × 0.9 × 0.6 × 0.5 × 0.3 = <b>0.0162</b> (rises, because NP → N went up).`},
+ {m:"6 M",q:`<b>Q6.</b> You are building a hospital assistant that answers from clinical guidelines and drug data. (a) Vector database or knowledge graph? Justify. [2] (b) Dense ranks: A 1, B 2, C 3, D 4. BM25 ranks: C 1, A 2, E 3, B 4. Compute RRF (k = 60) and the top-3. On a 10-question test set, the answer chunk is in the top-3 for 7 questions: what is hit rate@3? [2] (c) How will you reduce hallucination? [2]`,
+  a:`(a) Guidelines are long free text → vector DB; drug interactions and dosage rules are exact linked facts → KG. Best: hybrid, KG checks what vector search retrieves. (b) A = 1/61 + 1/62 = <b>0.0325</b>; C = 1/63 + 1/61 = <b>0.0323</b>; B = 1/62 + 1/64 = <b>0.0318</b>; E = 1/63 = 0.0159; D = 1/64 = 0.0156. Top-3: A, C, B. Hit rate@3 = 7/10 = <b>0.7</b>. (c) Answer only from retrieved text, cite guideline sections, refuse when not found, filter by version or date, rerank, human review of risky answers.`}]}
+];
+
+const ALL=[{n:"Paper 1",f:"Standard 7-question shape",qs:M},...MP];
+const pt=document.getElementById("ptabs"),pp=document.getElementById("paper");
+const showP=i=>{pt.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-selected",j==i));const P=ALL[i];
+pp.innerHTML=`<p><b>Mock EC3 ${P.n} · 40 marks · 2½ hours.</b> ${P.f}. Answer all questions. State assumptions.</p>`+P.qs.map(x=>`<div class="q"><span class="m">${x.m}</span>${x.q}<details><summary>Answer key (open after you've tried it)</summary><p>${x.a}</p></details></div>`).join("");
+try{localStorage.setItem("ec3paper",i)}catch(e){}};
+pt.innerHTML=ALL.map((P,i)=>`<button type="button" role="tab" data-i="${i}">${P.n}</button>`).join("");
+pt.addEventListener("click",e=>{const b=e.target.closest("button");if(b)showP(+b.dataset.i)});
+let sp=0;try{sp=+(localStorage.getItem("ec3paper")||0)}catch(e){}
+showP(sp>=0&&sp<ALL.length?sp:0);
+}
+</script>
+<script>
+{
+const L=[
+{id:"u-lm",t:"Language models and smoothing",card:"r11",
+ i:"A language model guesses the next word. It learns by counting: if 'I want' is followed by 'to' most of the time, then P(to | want) is high. An n-gram model looks back only n−1 words, which is the <b>Markov assumption</b>: the near past is enough to guess the next step.",
+ pic:"Autocomplete on your phone. After 'Happy', it offers 'birthday' because it has seen that pair many times.",
+ tabs:[
+  {c:"Unigram vs bigram vs trigram",h:["Model","Looks at","Formula","Example: P(food | …)"],r:[
+   ["Unigram","No history","P(w) = C(w) / total words","P(food)"],
+   ["Bigram","1 previous word","P(w | v) = C(v w) / C(v)","P(food | Chinese)"],
+   ["Trigram","2 previous words","P(w | u v) = C(u v w) / C(u v)","P(food | eat Chinese)"]]},
+  {c:"Ways to deal with zero counts",h:["Method","Idea in one line","What you compute","Use it when"],r:[
+   ["MLE (no smoothing)","Trust the counts exactly","C(v w) / C(v)","Never on its own: any unseen pair gives 0"],
+   ["Laplace (add-1)","Pretend every pair was seen once more","(C(v w) + 1) / (C(v) + V)","The question says add-1 or Laplace"],
+   ["Add-k","Like add-1 but add a small k (0.5, 0.1)","(C(v w) + k) / (C(v) + kV)","Add-1 moves too much probability to unseen pairs"],
+   ["Backoff","No trigram? Use the bigram; no bigram? Use the unigram","Use the highest n that has a count","Some long n-grams exist, others don't"],
+   ["Interpolation","Always mix all orders together","λ₁P(uni) + λ₂P(bi) + λ₃P(tri), λs add to 1","The question gives λ weights"],
+   ["Stupid backoff","Backoff with a fixed 0.4 factor; gives scores, not true probabilities","0.4 × lower-order score","Web-scale data (huge corpora)"]]}],
+ cue:"'Add-1' or 'Laplace' → add 1 on top, V on the bottom. 'λ' in the question → interpolation. 'Why do zeros occur' → unseen n-grams, then list these fixes. 'Perplexity' → lower is better."},
+{id:"u-emb",t:"Word vectors and similarity",card:"r8",
+ i:"A computer can't read words, so each word becomes a list of numbers (a vector). Words used in similar sentences get similar vectors. Cosine similarity measures the <b>angle</b> between two vectors: the same direction means a similar meaning, whatever the lengths.",
+ pic:"Two arrows from the same point. Pointing the same way = cosine 1, at a right angle = 0, opposite = −1.",
+ tabs:[
+  {c:"Kinds of word representation",h:["Type","What the numbers mean","Weakness","Example"],r:[
+   ["One-hot","A single 1 at the word's position; length = vocabulary size","No similarity: every pair of words is equally far apart","cat = [0,1,0,0]"],
+   ["TF-IDF","How often the word occurs, scaled down if it is in every document","Long and sparse, no meaning beyond counts","Search engines, BM25"],
+   ["Word2Vec skip-gram","Learned: the centre word predicts its neighbours","One vector per word, so 'bank' gets one vector for both meanings","Better for rare words"],
+   ["Word2Vec CBOW","Learned: the neighbours predict the centre word","Same one-vector problem","Faster to train"],
+   ["GloVe","Learned from global co-occurrence counts","Same one-vector problem","Pre-trained vectors"],
+   ["Contextual (BERT)","A new vector for each occurrence, based on the sentence","Needs a big model","bank in 'river bank' ≠ bank in 'bank loan'"]]},
+  {c:"Similarity measures",h:["Measure","Formula","Notes"],r:[
+   ["Dot product","Σ aᵢbᵢ","Bigger for longer vectors, so frequent words look similar to everything"],
+   ["Cosine similarity","A·B / (|A||B|)","Length removed: only the direction counts. The one exams ask for"],
+   ["Cosine distance","1 − cosine","Smaller = closer. 'Rank by increasing distance' = most similar first"]]}],
+ cue:"Contextual embedding + several sense vectors → cosine with each, largest wins. 'v(a) − v(b) + v(c)' → analogy: subtract element by element, then cosine. Skip-gram vs CBOW → which side predicts which."},
+{id:"u-hmm",t:"HMM: Forward, Viterbi and Bayes",card:"r1",
+ i:"You can see the words (or ice creams) but not the tags (or the weather) behind them. An HMM links them with two tables: <b>transitions</b> (how one hidden state leads to the next) and <b>emissions</b> (how likely each state is to produce each word). All three methods fill the same grid; they differ only in how they combine the arrows coming into a cell.",
+ pic:"A diary that says how many ice creams were eaten each day. You guess the weather behind it.",
+ tabs:[
+  {c:"Three questions you can ask an HMM",h:["Method","Question it answers","Combine incoming arrows by","Final answer","Exam wording"],r:[
+   ["Forward","How likely is this whole observation sequence?","SUM","Sum of the last column (a number)","'probability of the sequence', 'likelihood', 'forward algorithm'"],
+   ["Viterbi","What is the single best hidden sequence?","MAX, and keep the arrow","The path, found by backtracking","'most likely tag sequence', 'decode', 'hidden sequence', 'disambiguate the POS'"],
+   ["Bayes, one step","Which state, given one observation?","Divide each numerator by their sum","Probabilities that add to 1","'given we observe Dry, probability of each state'"]]},
+  {c:"HMM vs MEMM",h:["","HMM","MEMM"],r:[
+   ["Kind","Generative: models P(word | tag)","Discriminative: models P(tag | word, features)"],
+   ["Features","Only the word itself","Any feature: suffix '-ing', capital letter, previous tag"],
+   ["Decoding","Viterbi","Viterbi as well"]]}],
+ cue:"See the word 'most likely … sequence' or 'tag'? Viterbi. See 'probability of observing'? Forward. One observation only? Bayes."},
+{id:"u-parse",t:"Constituency parsing: CFG, PCFG and the algorithms",card:"r3",
+ i:"Parsing means drawing the grammar tree of a sentence: words group into phrases (NP, VP), and phrases into a sentence (S). A <b>CFG</b> is the rule book. A <b>PCFG</b> is the same rule book with a probability on every rule, so when a sentence has two possible trees, you can say which is more likely.",
+ pic:"Top-down is planning a trip from the destination backwards; bottom-up is starting from what you have in your pocket and seeing where it gets you.",
+ tabs:[
+  {c:"Parsing methods",h:["Method","Starts from","How it moves","Good","Bad","Exam task"],r:[
+   ["Top-down (depth-first)","S","Expands rules downwards, matches words left to right, backtracks on failure","Never builds a phrase that can't fit in a sentence","Tries rules that don't fit the words; loops on left recursion (NP → NP PP)","State / backup table, one line per step"],
+   ["Bottom-up","The words","Combines words into phrases up to S","Every piece matches the actual words","Builds pieces that never become S","Compare with top-down"],
+   ["CKY","The words (bottom-up, with a table)","Fills a triangle of spans, short to long","Never redoes work; O(n³)","Grammar must first be in CNF","Fill the CKY table, convert to CNF"],
+   ["Chart parser / Earley","Mixed: predicts top-down, confirms with the words","Stores partial phrases (edges) in a chart","Works with any CFG, no CNF needed","More bookkeeping","'Show the final chart'"],
+   ["Probabilistic CKY","Same as CKY","Each cell keeps the best probability for each symbol","Gives the most likely tree directly","Needs rule probabilities","Rarely asked as a full table"]]},
+  {c:"CFG vs PCFG",h:["","CFG","PCFG"],r:[
+   ["Rules","S → NP VP","S → NP VP [0.9]; probabilities for the same left side add to 1"],
+   ["Ambiguous sentence","All trees equally valid","Each tree gets a score; choose the highest"],
+   ["Where the numbers come from","n/a","Treebank counts: Count(A → β) / Count(A)"],
+   ["Weakness","Can't choose between trees","Ignores the actual words when attaching phrases (fix: lexicalized PCFG)"]]}],
+ cue:"Probabilities next to the rules → multiply them (PCFG). 'Table' or 'CKY' → triangle table after CNF. 'State', 'backup', 'depth first' → top-down table. 'Chart' → bottom-up chart parser."},
+{id:"u-dep",t:"Dependency parsing",card:"r6",
+ i:"Instead of phrases, dependency parsing links words directly: every word has exactly one <b>head</b> it depends on, and the main verb hangs from ROOT. 'Who did what to whom' falls straight out of the arrows: the subject and object point back to the verb.",
+ pic:"A family tree of the sentence: the verb is the parent, the subject and object are its children, 'the' is a child of its noun.",
+ tabs:[
+  {c:"Constituency vs dependency",h:["","Constituency","Dependency"],r:[
+   ["Structure","Nested phrases: S → NP VP","Arrows head → dependent with labels (nsubj, dobj, det)"],
+   ["Extra nodes","Yes: NP, VP, PP…","None: only the words (plus ROOT)"],
+   ["Methods","CFG / PCFG with CKY, Earley, top-down","Transition-based, graph-based"],
+   ["Good for","Phrase extraction, grammar checking","Relation extraction, QA, languages with free word order (Hindi)"]]},
+  {c:"Transition-based vs graph-based",h:["","Transition-based","Graph-based"],r:[
+   ["Idea","Read left to right with a stack and buffer; a classifier picks the next action","Score every possible arrow; keep the best-scoring tree"],
+   ["Search","Greedy, one decision at a time","Global: maximum spanning tree"],
+   ["Speed","Linear, O(n): fast","Slower, O(n²) to O(n³)"],
+   ["Weakness","An early mistake can't be undone","Features must stay local to an edge"],
+   ["Algorithms","Arc-standard, arc-eager (MaltParser)","Chu-Liu-Edmonds, Eisner"]]},
+  {c:"Arc-standard vs arc-eager",h:["","Arc-standard","Arc-eager"],r:[
+   ["Works on","Top two words of the stack","Stack top and the front of the buffer"],
+   ["Actions","SHIFT, LEFT-ARC, RIGHT-ARC","SHIFT, LEFT-ARC, RIGHT-ARC, REDUCE"],
+   ["Right arcs","Added only after the dependent has all its own children","Added as soon as possible ('eagerly'); REDUCE pops finished words later"],
+   ["Look for","'stack only' tables, as in the session sheet","the words 'arc eager', 'buffer', 'reduce'"]]}],
+ cue:"'Arc eager' → four actions incl. REDUCE. 'Maximum spanning tree' or edge scores → graph-based, add the chosen edge scores. 'Draw the tree' → main verb at the root, arrows from heads."},
+{id:"u-att",t:"Attention and transformers",card:"r9",
+ i:"Old RNN translators squeezed a whole sentence into one vector and forgot long sentences. <b>Attention</b> lets each word look back at every other word and decide how much each one matters. Each word asks a question (<b>Query</b>), every word offers a label (<b>Key</b>) and content (<b>Value</b>). Query·Key says how relevant; softmax turns that into percentages; the output is the percentage-weighted mix of Values.",
+ pic:"A library: your Query is what you're looking for, Keys are the spine labels, Values are what's inside the books you pull.",
+ tabs:[
+  {c:"Kinds of attention",h:["Kind","Q comes from","K and V come from","Used in"],r:[
+   ["Encoder–decoder attention (Bahdanau)","Decoder hidden state","Encoder hidden states","RNN translation; gives a context vector"],
+   ["Self-attention","The same sentence","The same sentence","Every transformer layer"],
+   ["Masked self-attention","Same sentence","Only earlier words (later ones set to −∞)","Decoder / GPT, so it can't peek at the future"],
+   ["Cross-attention","Decoder","Encoder output","Transformer encoder-decoder (T5, MT)"]]},
+  {c:"Three transformer shapes",h:["Shape","Sees","Best at","Examples"],r:[
+   ["Encoder-only","Whole sentence, both directions","Understanding: classification, sentiment, NER, embeddings","BERT"],
+   ["Decoder-only","Only the words so far (masked)","Generating: chat, completion, code","GPT, Llama"],
+   ["Encoder-decoder","Encoder reads input; decoder writes output","Input → output: translation, summarization","T5, BART"]]},
+  {c:"RNN vs LSTM vs Transformer",h:["","RNN","LSTM / GRU","Transformer"],r:[
+   ["Reads words","One by one","One by one","All at once"],
+   ["Long sentences","Forgets (vanishing gradients)","Gates keep important memory longer","Attention reaches any word directly"],
+   ["Training speed","Slow, sequential","Slow, sequential","Fast, parallel"]]}],
+ cue:"'Masking' in the question → −∞ above the diagonal. 'Sentiment vs MT' → encoder + classifier head vs full encoder-decoder. 'Same architecture for MT and summarization' → both are sequence-to-sequence; only the training pairs change."},
+{id:"u-wsd",t:"Word senses and WSD",card:"r7",
+ i:"Many words have several meanings. WSD picks the right meaning from the surrounding words. Lesk's idea is simple: the right dictionary definition shares the most words with the sentence.",
+ pic:"'I sat on the bank and watched the river': 'river' points to the river-side meaning.",
+ tabs:[
+  {c:"Lesk variants",h:["Variant","Compares","Use"],r:[
+   ["Original Lesk","Gloss of the target's senses vs glosses of each neighbouring word's senses","Rare in exams; slow"],
+   ["Simplified Lesk","Gloss + examples of each sense vs the words of the sentence","What exam questions mean by 'Lesk'"],
+   ["Extended Lesk","Also adds glosses of related senses (hypernyms etc.)","Better recall"],
+   ["Corpus Lesk","Also adds words from sense-tagged sentences, weighted by IDF","When a tagged corpus exists"]]},
+  {c:"WSD approaches",h:["Approach","Needs","How","Pros / cons"],r:[
+   ["Knowledge-based","Dictionary / WordNet","Gloss overlap (Lesk), WordNet relations","No training data / lower accuracy"],
+   ["Supervised","Sense-tagged corpus (SemCor)","Classifier (Naive Bayes, SVM) or nearest sense vector from BERT","Most accurate / labelling is costly"],
+   ["Semi-supervised","A few tagged seeds","Bootstrapping (Yarowsky): one sense per collocation / discourse","Little labelling"],
+   ["Unsupervised (sense induction)","Raw text only","Cluster the contexts; each cluster is a sense","No labels / clusters need naming"]]},
+  {c:"Kinds of sense relation",h:["Relation","Meaning","Example"],r:[
+   ["Homonymy","Same spelling, unrelated meanings","bank (money) / bank (river)"],
+   ["Polysemy","Related meanings of one word","apple (fruit) / Apple (company, by metonymy)"],
+   ["Synonymy / antonymy","Same / opposite meaning","big–large / hot–cold"],
+   ["Hypernymy / hyponymy","IS-A, more general / more specific","vehicle is a hypernym of car"],
+   ["Meronymy","Part-of","wheel is a meronym of car"]]}],
+ cue:"Glosses + a sentence → Simplified Lesk overlap table. 'Compare approaches' → the four rows above. '(car, vehicle), apple, bank' → hyponymy, polysemy, homonymy."},
+{id:"u-onto",t:"Semantic web, ontologies and knowledge graphs",card:"r14",
+ i:"The normal web is pages for people. The semantic web adds facts machines can use, written as <b>triples</b>: subject, predicate, object (Alice worksAt Google). An <b>ontology</b> is the schema: which classes exist and how they relate. A <b>knowledge graph</b> is the ontology filled with real facts.",
+ pic:"An ontology is the empty form ('Person has an email'); the KG is the stack of filled-in forms.",
+ tabs:[
+  {c:"Languages of the semantic web",h:["Layer","Adds","Example"],r:[
+   ["URI","A unique global name for every thing","http://ex.org/Faculty"],
+   ["RDF","Facts as triples","ex:Course ex:taughtBy ex:Chetana"],
+   ["RDFS","Classes and hierarchy, domain and range","ex:Person rdfs:subClassOf ex:Animal"],
+   ["OWL","Richer logic: disjointWith, inverseOf, cardinality","Student owl:disjointWith Professor"],
+   ["SPARQL","Querying the triples","SELECT ?x WHERE {?x a ex:Person}"]]},
+  {c:"Words that get mixed up",h:["","Means","Example"],r:[
+   ["Taxonomy","A plain IS-A hierarchy","Vehicle → Car → SUV"],
+   ["Ontology","Taxonomy plus properties, relations and rules","Car hasPart Wheel; Car disjointWith Bike"],
+   ["Knowledge graph","Ontology plus real instances","MyCar type SUV; MyCar ownedBy Vijay"],
+   ["rdf:type","Instance → class","Faculty rdf:type Person"],
+   ["rdfs:subClassOf","Class → class, transitive","Person subClassOf Animal"]]},
+  {c:"Ways to learn an ontology from text",h:["Approach","How","Example"],r:[
+   ["Linguistic / pattern","Fixed patterns in sentences","Hearst: 'fruits such as mango' → mango IS-A fruit"],
+   ["Statistical","Co-occurrence, clustering similar terms","Group 'aspirin, ibuprofen' as one concept"],
+   ["Machine learning / LLM","Trained extractors pull entities and relations","NER + relation extraction"],
+   ["Human in the loop","Experts check and fix","Always the last step"]]}],
+ cue:"'Derived inference' → follow subClassOf upwards, draw the new facts dashed. 'Design an ontology' → classes, properties, relations, axioms as triples. 'Ontology learning' → definition, why, the four approaches."},
+{id:"u-rag",t:"RAG: retrieval-augmented generation",card:"r13",
+ i:"An LLM only knows what it saw in training, and it may make things up. RAG first <b>looks up</b> the relevant passages in your own documents, then asks the LLM to answer <b>only from them</b>. It's an open-book exam for the model.",
+ pic:"Before answering, the model walks to the shelf, takes the 5 most relevant pages and reads them.",
+ tabs:[
+  {c:"Retrieval methods",h:["Method","Matches by","Strength","Weakness"],r:[
+   ["Sparse (TF-IDF, BM25)","Shared words, rare words count more","Exact terms: names, codes, section numbers","Misses synonyms ('vacation' vs 'leave')"],
+   ["Dense (embeddings)","Cosine between meaning vectors","Synonyms and paraphrases","Can miss exact IDs; needs an embedding model"],
+   ["Hybrid (RRF)","Combines the rank lists of both","Gets both kinds of match","Two indexes to maintain"]]},
+  {c:"Other pairs that get confused",h:["Pair","First","Second"],r:[
+   ["Bi-encoder vs cross-encoder","Query and document embedded separately: fast, used for first-stage retrieval","Query and document read together: accurate, used to rerank the top 100"],
+   ["Exact vs approximate search","Compare with every vector: always right, slow","ANN (HNSW, IVF): fast, may miss a few"],
+   ["Vector index vs vector DB","FAISS: just finds nearest vectors","Pinecone, Chroma: stores text and metadata too, supports filters and updates"],
+   ["Vector DB vs knowledge graph","Similar passages of free text","Exact facts and multi-hop links (case cites case)"],
+   ["RAG vs fine-tuning","Adds knowledge at question time; easy to update; can cite","Changes the model's weights; good for style or format; costly to update"]]}],
+ cue:"'Explain the retrieval process' → offline (chunk, embed, index) then online (embed query, retrieve, rerank, prompt). 'Vector DB or KG' → say which data each suits, then recommend hybrid. 'Hallucination' → grounding rules, citations, refusal, metadata filters."},
+{id:"u-sum",t:"Text summarization and its metrics",card:"r10",
+ i:"Summarization makes text shorter but keeps the important points. <b>Extractive</b> picks whole sentences from the text, like a highlighter. <b>Abstractive</b> writes new sentences, like a person writing notes in their own words.",
+ pic:"Extractive = highlighter on the page. Abstractive = a friend retelling the story.",
+ tabs:[
+  {c:"Types of summarization",h:["Type","Versus","Difference"],r:[
+   ["Extractive","Abstractive","Copies sentences (TF-IDF scores, TextRank) vs generates new text (seq2seq, transformers)"],
+   ["Single-document","Multi-document","One source vs many; multi-document must remove repeats and order sentences from different sources"],
+   ["Generic","Query-focused","Main points overall vs only what answers a question"]]},
+  {c:"Evaluation metrics",h:["Metric","Measures","Used for"],r:[
+   ["ROUGE-1 / ROUGE-2","Unigram / bigram overlap, recall first (how much of the reference you covered)","Summarization"],
+   ["ROUGE-L","Longest common subsequence","Summarization"],
+   ["BLEU","n-gram precision + brevity penalty (did you say only correct things, not too short)","Machine translation"],
+   ["Precision vs recall","Of what you produced, how much was right vs of what you should have produced, how much you got","Everywhere; F1 = their balance"]]}],
+ cue:"TF × N/DF scoring and 'top-2 sentences' → extractive. 'Reverse chronological' → later document first. 'ROUGE-1' → unigram overlap; give recall, precision and F1."},
+{id:"u-llm",t:"LLMs, prompting and transfer learning",card:"t-shot",
+ i:"Big models learn general language first (pre-training) and are then pointed at a task. You can point them by retraining (fine-tuning) or just by writing a good prompt.",
+ pic:"Pre-training is school; fine-tuning is job training; prompting is giving instructions on the day.",
+ tabs:[
+  {c:"Ways to adapt a model",h:["Method","Weights change?","Examples needed","Example"],r:[
+   ["Transfer learning / fine-tuning","Yes","Hundreds to thousands of labelled examples","BERT fine-tuned for sentiment"],
+   ["Zero-shot prompting","No","None, just an instruction","'Classify this review as positive or negative'"],
+   ["Few-shot (in-context) prompting","No","2 to 5 in the prompt","Three labelled reviews, then a new one"],
+   ["Chain-of-thought","No","Ask for steps, or show worked steps","'Let's think step by step'"],
+   ["Generated knowledge","No","Model writes facts first","'List facts about X, then answer'"],
+   ["RAG","No","Retrieved passages in the prompt","Policy chatbot"]]}],
+ cue:"'Few-shot, zero-shot, transfer' → define each with one example, as in the table."}
+];
+const cell=(h,v)=>`<td data-l="${h}">${v}</td>`;
+document.getElementById("learn-list").innerHTML=L.map(x=>`<article class="lt" id="${x.id}">
+<div class="lt-head"><h3>${x.t}</h3><a href="#${x.card}" class="tag">Go to its card</a></div>
+<div class="lt-in"><p class="big">${x.i}</p><p class="pic"><b>Picture it:</b> ${x.pic}</p></div>
+${x.tabs.map(tb=>`<h4>${tb.c}</h4><div class="scroll"><table class="cmp stack"><thead><tr>${tb.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${tb.r.map(r=>`<tr>${r.map((v,i)=>i==0?`<td data-l="${tb.h[0]}"><b>${v}</b></td>`:cell(tb.h[i],v)).join("")}</tr>`).join("")}</tbody></table></div>`).join("")}
+<p class="cue"><b>Which one is the question asking for?</b> ${x.cue}</p></article>`).join("");
+document.getElementById("learn-nav").innerHTML=L.map(x=>`<a href="#${x.id}">${x.t.split(":")[0]}</a>`).join("");
+
+}
+</script>
+</body>
+</html>
